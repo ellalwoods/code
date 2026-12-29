@@ -26,17 +26,63 @@ const LEVELS=[
 ];
 const natoLevels=(...len)=>[['Letters','Meet the words','A is ALFA, B is BRAVO'],['Letters','Letter pairs','QX, BN, TW'],['Words','Short words','CAT, RAIN, QUIZ'],['Words','Longer words','Names and places'],['In between','Numbers','9 is NINER'],['Real life','Over the phone','Booking codes and addresses']].map(([part,name,eg],i)=>({part,name,eg,len:len[i]}));
 const SAY=natoLevels(26,8,10,8,6,8), HEAR=natoLevels(6,6,10,10,5,8);HEAR[0].name='Single letters';HEAR[4].eg='Number plates and postcodes';
-for(const s of [...CHAT,...NATO_CHAT])s.len=s.asks.length/s.per;
-for(const track of [LEVELS,CHAT,SAY,HEAR,NATO_CHAT]){let at=1;track.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1})}
+const brlLevels=()=>[['Letters','A to J','A, B, C, D',10],['Letters','K to T','The same shapes plus dot 3',10],['Letters','U to Z','U, V, W, X, Y, Z',6],['Words','Short words','TEA, RAIN, NIGHT',20],['Words','Longer words','GARDEN, WINTER',14],['In between','Numbers','1, 2, 3, 2026',8],['In between','Capitals and punctuation','Hi, Sam.',8],['Shortcuts','One letter, one word','B is but, C is can',16],['Shortcuts','Little words','the, and, of, with',10],['Shortcuts','Chunks','sh, ch, ing',10],['Shortcuts','Words with chunks','fish, king, star',10],['Sentences','Phrases','fish and chips',12],['Sentences','Full sentences','Can you swim with us?',14]].map(([part,name,eg,len])=>({part,name,eg,len}));
+const WRITE=brlLevels(), READ=brlLevels();
+for(const s of [...CHAT,...NATO_CHAT,...BRL_CHAT])s.len=s.asks.length/s.per;
+for(const track of [LEVELS,CHAT,SAY,HEAR,NATO_CHAT,WRITE,READ,BRL_CHAT]){let at=1;track.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1})}
 /* Send and Listen share a ladder; Chat has its own */
-const TRACKS={send:LEVELS,listen:LEVELS,chat:CHAT,say:SAY,hear:HEAR,call:NATO_CHAT};
+const TRACKS={send:LEVELS,listen:LEVELS,chat:CHAT,say:SAY,hear:HEAR,call:NATO_CHAT,write:WRITE,read:READ,note:BRL_CHAT};
 const levels=mode=>TRACKS[mode], total=mode=>levels(mode).at(-1).to;
 
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-const NAMES={'.':'full stop',',':'comma','?':'question mark','/':'slash'};
+const NAMES={'.':'full stop',',':'comma','?':'question mark','/':'slash','!':'exclamation mark','’':'apostrophe','-':'hyphen',num:'the number sign',cap:'the capital sign'};
 const nm=c=>NAMES[c]||c;
 
+/* Braille: an item is {t: what it says, w: words of cells}. Wrong answers in Read are the closest-looking cells, mirror images first. */
+const mirror=(c,m)=>[...c].map(d=>m[d-1]).sort().join('');
+function lookalikes(item,pool){
+ const c=item.w[0].at(-1).c,turned=['456123','321654','654321'].map(m=>mirror(c,m)),diff=x=>[...'123456'].filter(d=>x.includes(d)!==c.includes(d)).length;
+ return pool.filter(x=>x.t!==item.t&&x.w[0].at(-1).c!==c).sort((a,b)=>{const f=x=>turned.includes(x.w[0].at(-1).c)?0:diff(x.w[0].at(-1).c);return f(a)-f(b)}).slice(0,3);
+}
+function brlLesson(mode,n){
+ const RD=mode==='read',st=levels(mode).find(s=>n<=s.to),i=n-st.from,r=rng(n*4001+(RD?9:0));
+ const deal=(pool,per,seed)=>{const o=[];for(let k=0;k<per;k++){const j=i*per+k;o.push(shuffle(pool,rng(seed+Math.floor(j/pool.length)))[j%pool.length])}return o};
+ const some=(pool,c)=>{let o=[];while(o.length<c){const x=shuffle(pool,r);if(x.length>1&&x[0]===o.at(-1))x.push(x.shift());o=o.concat(x)}return o.slice(0,c)};
+ const meet=x=>({k:'meet',...x}),ask=(x,pool)=>RD?{k:'pick',...x,opts:shuffle([x,...lookalikes(x,pool)].map(y=>y.t),r)}:{k:'do',...x};
+ const text=(t,short)=>({k:RD?'type':'do',t,w:BRL.encode(t,short)}),done=(ex,title)=>({n,st,title,ex});
+ /* new signs a few at a time, then everything so far */
+ const teach=(items,per,before=[])=>{
+  const g=(i>>1)*per,fresh=items.slice(g,g+per),old=[...before,...items.slice(0,g)],all=[...old,...fresh],pool=all.length>3?all:[...all,...BRL.letters.filter(l=>!all.some(a=>a.t===l.t))];
+  if(!fresh.length)return done(some(items,8).map(x=>ask(x,items)),'All of them together');
+  return i%2?done(shuffle([...fresh,...some(old.length?old:fresh,8-fresh.length)],r).map(x=>ask(x,pool)),old.length?`${fresh.at(-1).t} and everything before`:`Practise ${fresh.map(x=>x.t).join(', ')}`)
+   :done([...fresh.map(meet),...some(fresh,per*2).map(x=>ask(x,pool)),...some(old,old.length?2:0).map(x=>ask(x,pool))],`Meet ${fresh.map(x=>x.t).join(', ')}`);
+ };
+ const L26=BRL.letters;let ex;
+ switch(st.no){
+  case 1:return teach(L26.slice(0,10),2);
+  case 2:return teach(L26.slice(10,20),2,L26.slice(0,10));
+  case 3:return teach(L26.slice(20),2,L26.slice(0,20));
+  case 4:ex=deal(B.short,4,RD?71:19).map(t=>text(t,'plain'));break;
+  case 5:ex=deal(B.long,3,RD?73:23).map(t=>text(t,'plain'));break;
+  case 6:{
+   const d=[BRL.digits.slice(0,3),BRL.digits.slice(3,6),BRL.digits.slice(6)][i];
+   if(d){const all=BRL.digits.slice(0,[3,6,10][i]),pool=all.length>3?all:BRL.digits;return done([...(i||RD?[]:[meet(BRL.numSign)]),...d.map(meet),...some(all,6).map(x=>ask(x,pool))],`Meet ${d.map(x=>x.t).join(', ')}`)}
+   const f=[2,2,3,3,4],num=k=>String(1+Math.floor(r()*9))+[...Array(k-1)].map(()=>Math.floor(r()*10)).join('');ex=f.map(k=>text(num(k)));break}
+  case 7:{
+   const m=BRL.marks,caps=['A','M','S','P'].map(t=>({t,w:BRL.encode(t)}));
+   if(i<3){const f=m.slice(i*2,i*2+2),known=m.slice(0,i*2+2);return done([...f.map(meet),...some(f,4).map(x=>ask(x,m)),...some(known,3).map(x=>ask(x,m))],`Meet ${f.map(x=>nm(x.t)).join(' and ')}`)}
+   if(i===3)ex=[...(RD?[]:[meet(BRL.capSign)]),...caps.map(x=>RD?{k:'type',...x}:{k:'do',...x}),...['Sam','Poppy','Max'].map(t=>text(t))];
+   else ex=shuffle(BRL.caps,rng(RD?83:29)).slice((i-4)*4,(i-4)*4+4).map(t=>text(t));break}
+  case 8:return teach(BRL.ones,3);
+  case 9:return teach(BRL.littles,3);
+  case 10:return teach(BRL.chunks,3);
+  case 11:ex=deal(BRL.chunkWords,5,RD?89:31).map(t=>text(t,true));break;
+  case 12:ex=deal(BRL.phrases,3,RD?97:37).map(t=>text(t,true));break;
+  default:ex=deal(BRL.sentences,2,RD?101:41).map(t=>text(t,true));
+ }
+ return done(ex,st.no===7&&i===3?'Capital letters':ex.slice(0,st.no>11?1:3).map(e=>e.t).join(', '));
+}
 /* NATO: learn a word by picking it from four that share its letter, then dial it from memory.
    Hearing CHARLIE gives the C away, so Listen is about holding a whole word in your head. */
 function natoLesson(mode,n){
@@ -72,7 +118,8 @@ function chatLesson(mode,n){
 }
 /* A class is a title and a short list of exercises. mode is 'send' or 'listen'; each has its own track. */
 function lesson(mode,n){
- if(mode==='chat'||mode==='call')return chatLesson(mode,n);
+ if(mode==='chat'||mode==='call'||mode==='note')return chatLesson(mode,n);
+ if(mode==='write'||mode==='read')return brlLesson(mode,n);
  if(mode==='say'||mode==='hear')return natoLesson(mode,n);
  const st=LEVELS.find(s=>n<=s.to), i=n-st.from, r=rng(n*7919+(mode==='listen'?13:0));
  const hear=(t,pool)=>{const near=shuffle(pool.filter(x=>x!==t),r).sort((a,b)=>Math.abs(a.length-t.length)-Math.abs(b.length-t.length));return{k:'hear',t,opts:shuffle([t,...near.slice(0,3)],r)}};
@@ -92,13 +139,14 @@ function lesson(mode,n){
 
 /* ---------- saved state ---------- */
 const SAVE='learn-codes-v1';
-let me={send:[],listen:[],chat:[],say:[],hear:[],call:[],npane:'say',draft:null,words:[],pane:'send',speed:0,mute:false};
+let me={send:[],listen:[],chat:[],say:[],hear:[],call:[],npane:'say',write:[],read:[],note:[],bpane:'write',tool:'stylus',draft:null,words:[],pane:'send',speed:0,mute:false};
 try{me={...me,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 if(!['send','listen','chat'].includes(me.pane))me.pane='chat';
 if(!Array.isArray(me.words))me.words=[];
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(me))}catch{}};
 /* which code a pane belongs to */
-const codeOf=mode=>['say','hear','call'].includes(mode)?'nato':'morse';
+const codeOf=mode=>['say','hear','call'].includes(mode)?'nato':['write','read','note'].includes(mode)?'braille':'morse';
+const SLOT={morse:'pane',nato:'npane',braille:'bpane'};
 const next=mode=>{const d=new Set(me[mode]);let n=1;while(n<total(mode)&&d.has(n))n++;return n};
 const SPEED=[['Slow',120],['Medium',90],['Fast',60]];
 const unit=()=>SPEED[me.speed][1];
@@ -117,6 +165,11 @@ function wake(){
 }
 const tone=on=>{if(ac)gain.gain.setTargetAtTime(on&&!me.mute?.2:0,ac.currentTime,.004)};
 
+/* a small knock for each braille dot, a little higher for each one */
+function knock(d){
+ if(me.mute||!ac||ac.state!=='running')return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,f=(me.tool==='machine'?150:210)*(1+d*.07);
+ o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+.07);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.08);
+}
 /* the phone's own voice reads NATO words out. With sound off, or no voice, the words are shown instead. */
 const synth=window.speechSynthesis;let voiceRun=0,primed=false;try{synth?.getVoices()}catch{}
 const mute=()=>{voiceRun++;try{synth?.cancel()}catch{}};
@@ -176,6 +229,7 @@ const I={
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>',
+ pen:'<path d="M4 20l1.500-5L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/>',eye:'<path d="M2 12q4.500-7 10-7t10 7q-4.500 7-10 7T2 12z"/><circle cx="12" cy="12" r="3"/>',swap:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
  call:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
  key:'<path d="M3 19h18M6 19v-4h12v4M12 15v-4"/><circle cx="12" cy="7" r="4"/>',ear:'<path d="M7 9a5 5 0 0 1 10 0c0 4-4 4.500-4 8a3 3 0 0 1-5.500 1.500M10 9.500a2 2 0 0 1 4 0c0 1.500-1.500 1.800-1.500 3"/>',chat:'<path d="M4 4.500h16v11.500h-9l-5 4v-4H4zM8.500 10.300v0M12 10.300h4"/>',rub:'<path d="M8.500 6H21v12H8.500L3 12zM12 9.500l5 5M17 9.500l-5 5"/>',space:'<path d="M4 10v5h16v-5"/>',shut:'<path d="M5 5l14 14M19 5L5 19"/>',
  play:'<path d="M7 4.500v15l12-7.500z"/>',skip:'<path d="M5 5v14l9-7zM18 5v14"/>'
@@ -209,7 +263,7 @@ function splash(){
  Promise.race([document.fonts.load('700 40px DynaPuff'),new Promise(r=>setTimeout(r,800))]).then(start,start);
 }
 function languages(){
- const tally=PANES_OF=>{const m=PANES_OF.map(p=>p[0]),done=m.reduce((t,k)=>t+me[k].length,0),all=m.reduce((t,k)=>t+total(k),0);return done?`${done} of ${all} done`:`${all} classes`},ready=['morse','nato'];
+ const tally=PANES_OF=>{const m=PANES_OF.map(p=>p[0]),done=m.reduce((t,k)=>t+me[k].length,0),all=m.reduce((t,k)=>t+total(k),0);return done?`${done} of ${all} done`:`${all} classes`},ready=['morse','nato','braille'];
  app.innerHTML=`<div class="home"><h1><button class="brand" id="again" aria-label="Poppycock. Play the opening again">${LOGO}Poppycock</button></h1><ul class="codes">${LANGS.map(([n,f,e,art],i)=>{const k=ready[i],t=k?'button':'div';return`<li><${t} class="code" ${k?`data-go="${k}"${i?'':' id="open"'}`:''} style="--f:${f};--e:${e}"><span><h2>${n}</h2><p>${k?tally(PANES[k]):'Soon'}</p></span><svg viewBox="12 14 94 92" aria-hidden="true" stroke="#a8134c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${art}</svg></${t}></li>`}).join('')}</ul></div>`;
  el('again').onclick=()=>{wake();splash()};
  for(const b of app.querySelectorAll('[data-go]'))b.onclick=()=>go(b.dataset.go);
@@ -221,12 +275,12 @@ const RARE=[['#3f74e0','#6391ea','#fff'],['#a8134c','#c23a6d','#fff']];
 const CORNER=['0 0','100% 0','100% 100%','0 100%'];
 /* colours and corners are picked from the class number, so a finished tile never changes */
 const dye=m=>{const [a,b,t]=m%14===8?RARE[0]:m%14===1&&m>1?RARE[1]:PAIRS[(m*5+(m/6|0)*4)%7];return`--a:${a};--b:${b};--t:${t};--at:${CORNER[(m*7+(m/4|0))%4]}`};
-const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7','Real life':'#cfe3ae','Open prompts':'#ffd94d'};
-const PANES={morse:[['send','key','Send'],['listen','ear','Listen'],['chat','chat','Chat']],nato:[['say','call','Say'],['hear','ear','Listen'],['call','chat','Chat']]};
-const TITLE={morse:'Morse Code',nato:'NATO Alphabet'};
+const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7','Real life':'#cfe3ae','Shortcuts':'#cfe3ae','Open prompts':'#ffd94d'};
+const PANES={morse:[['send','key','Send'],['listen','ear','Listen'],['chat','chat','Chat']],nato:[['say','call','Say'],['hear','ear','Listen'],['call','chat','Chat']],braille:[['write','pen','Write'],['read','eye','Read'],['note','chat','Chat']]};
+const TITLE={morse:'Morse Code',nato:'NATO Alphabet',braille:'Braille'};
 const svgI=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`;
 function classes(code){
- const slot=code==='nato'?'npane':'pane',pane=me[slot];
+ const slot=SLOT[code],pane=me[slot];
  app.innerHTML=`<div class="strip">${rb('menu','menu','All codes')}</div><div class="sheet classes"><h2>${TITLE[code]}</h2>
  <div class="tabs" role="tablist">${PANES[code].map(([k,i,t])=>`<button role="tab" data-p="${k}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
  el('menu').onclick=()=>go('');
@@ -409,7 +463,7 @@ function klass(mode,n){
 }
 
 /* Chat: Poppy asks, you tap whatever you like. The app cannot know what is coming, so your own pause ends each letter. */
-const CHART=nato=>`<dialog id="chart" aria-label="The whole code"><div class="chart"><div class="row"><h2>The code</h2><i></i>${rb('shut','shut','Close')}</div><ul>${nato?Object.entries(NATO).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||(a<b?-1:1)).map(([c,w])=>`<li><b>${c}</b>${w}</li>`).join(''):Object.entries(MORSE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||/\d/.test(b)-/\d/.test(a)||(a<b?-1:1)).map(([c,m])=>`<li><b>${c}</b><span role="img" aria-label="${[...m].map(x=>x==='.'?'dot':'dash').join(', ')}">${[...m].map(x=>`<i class="${x==='-'?'d':''}"></i>`).join('')}</span></li>`).join('')}</ul></div></dialog>`;
+const CHART=code=>`<dialog id="chart" aria-label="The whole code"><div class="chart"><div class="row"><h2>The code</h2><i></i>${rb('shut','shut','Close')}</div><ul>${code==='braille'?[...BRL.letters.map(x=>[x.t,x.w[0][0].c]),['123','3456'],...Object.entries(BRL.MARK),...Object.entries({...BRL.STRONG,...BRL.CHUNK,...BRL.LOW})].map(([l,c])=>`<li><b class="wide">${l}</b>${cellPic(c)}<small>${Object.keys(BRL.ONE).find(w=>BRL.ONE[w]===l.toLowerCase())||BRL.WHOLE_OF[l]||(l==='123'?'number sign':'')}</small></li>`).join(''):code==='nato'?Object.entries(NATO).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||(a<b?-1:1)).map(([c,w])=>`<li><b>${c}</b>${w}</li>`).join(''):Object.entries(MORSE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||/\d/.test(b)-/\d/.test(a)||(a<b?-1:1)).map(([c,m])=>`<li><b>${c}</b><span role="img" aria-label="${[...m].map(x=>x==='.'?'dot':'dash').join(', ')}">${[...m].map(x=>`<i class="${x==='-'?'d':''}"></i>`).join('')}</span></li>`).join('')}</ul></div></dialog>`;
 /* spelling: the dictionary is big, so it only loads when a Chat class opens. Until then nothing is flagged. */
 let dict=null,asked=false;
 function learnWords(){
@@ -432,21 +486,22 @@ function guess(w){
 }
 const YAY=['Yes!','Nice.','Good one.','Ha!','Lovely.','Woof.'];
 function talk(mode,n){
- const nato=mode==='call',les=lesson(mode,n),st=les.st,saved=me.draft?.n===n&&(me.draft.m||'chat')===mode&&les.ex[me.draft.i]?me.draft:null;
+ const nato=mode==='call',bra=mode==='note',les=lesson(mode,n),st=les.st,saved=me.draft?.n===n&&(me.draft.m||'chat')===mode&&les.ex[me.draft.i]?me.draft:null;
  let i=saved?saved.i:0,text=saved?saved.text:'',cur='',last='',tried=null,doubt='',isDown=false,t0=0,raf=0,run=0,commitT,yapT,U=12,X0=0;
- app.innerHTML=`<div class="class chat${nato?' dialling':''}">${header(n,'Chat',st)}
+ app.innerHTML=`<div class="class chat${nato?' dialling':bra?' braille':''}">${header(n,'Chat',st)}
  ${st.per>1?'<div class="dots" id="dots" role="img"></div>':''}
  <div class="asks"><div class="poppy" id="dog"><svg viewBox="6 34 192 178" aria-hidden="true">${DOG}</svg></div><p class="bubble" id="ask"></p></div>
  <div class="note${st.free?' card':''}" id="note"></div><div class="tape" id="tape" role="img"></div>
- ${nato?phone(PAD):`<button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash, pause to finish a letter. The space bar works too.">${KEY}</button>`}
+ ${nato?phone(PAD):bra?'<div class="stage" id="stage"></div><button class="next" id="nextc">Space</button>':`<button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash, pause to finish a letter. The space bar works too.">${KEY}</button>`}
  <p class="say" id="say" role="status"></p>
- <div class="row foot">${rb('hear','play','Hear your message')}${rb('rub','rub','Rub out the last letter')}${st.space?rb('gap','space','Add a space'):''}<button class="go" id="send"></button></div>${CHART(nato)}</div>`;
+ <div class="row foot">${bra?rb('swap','swap','Swap stylus and machine'):rb('hear','play','Hear your message')}${rb('rub','rub','Rub out the last letter')}${st.space&&!bra?rb('gap','space','Add a space'):''}<button class="go" id="send"></button></div>${CHART(codeOf(mode))}</div>`;
  const key=el('key'),tape=el('tape'),note=el('note'),chart=el('chart'),ex=()=>les.ex[i],say=t=>{el('say').textContent=t};
  learnWords();
- const HOW=nato?'Dial the first three letters of each word.':'Tap your answer. Pause to finish a letter.';
- let buf='',digits=false;
+ const HOW=bra?`Press the dots, then ${st.max?'Next letter':'the long button'}.`:nato?'Dial the first three letters of each word.':'Tap your answer. Pause to finish a letter.';
+ let buf='',digits=false,numeral=false;
  const span=p=>[...p].reduce((w,c)=>w+(c==='-'?3:1)+1,-1);
  const strip=()=>{
+  if(bra){el('stage').innerHTML=BRL_TOOL[me.tool](buf,+last);const b=el('nextc');b.textContent=buf?'Next letter':'Space';b.disabled=!buf&&!st.space;return}
   if(nato){printed(tape,[...text].map(c=>NATO[c]||'').filter(Boolean),buf);return}
   cancelAnimationFrame(raf);const w=tape.clientWidth,p=cur||last;U=Math.min(16,Math.floor((w-62)/21));X0=(w-19*U)/2;tape.style.setProperty('--u',U+'px');
   tape.innerHTML=`<span class="rule" style="left:${X0-U}px;width:${21*U+1.5}px"></span>`+[...p].map((c,j)=>`<i style="left:${X0+(j?span(p.slice(0,j))+1:0)*U}px;width:${(c==='-'?3:1)*U}px"></i>`).join('');
@@ -461,10 +516,10 @@ function talk(mode,n){
  const write=()=>{
   const from=ex().from||'',len=from.length+text.length;note.style.setProperty('--fs',(len<9?42:len<22?30:21)+'px');
   note.innerHTML=(st.free?`<span class="stamp">${LOGO}</span>`:'')+(from?`<span class="given">${from}${ex().join?'':' '}</span>`:'')+(doubt?text.replace(new RegExp('(?<![A-Z0-9])'+doubt+'(?![A-Z0-9])'),'<u>$&</u>'):text)+'<i class="caret"></i>';note.scrollTop=note.scrollHeight;
-  el('send').textContent=text.trim()?'Send':'Skip';el('hear').disabled=el('rub').disabled=!text;
+  el('send').textContent=text.trim()?'Send':'Skip';el('rub').disabled=!text&&!buf;if(!bra)el('hear').disabled=!text;
  };
  const change=t=>{text=t;tried=null;doubt='';me.draft=t?{m:mode,n,i,text:t}:null;save();write();if(nato)strip()};
- const halt=()=>{run++;clearTimeout(commitT);cancelAnimationFrame(raf);isDown=false;press(false);if(nato){mute();buf=''}};
+ const halt=()=>{run++;clearTimeout(commitT);cancelAnimationFrame(raf);isDown=false;press(false);if(nato||bra){mute();buf='';numeral=false}};
  function begin(){
   cur=last='';tried=null;doubt='';el('ask').textContent=ex().q;
   if(st.per>1){el('dots').innerHTML=les.ex.map((_,j)=>`<b class="${j<i?'past':j===i?'on':''}"></b>`).join('');el('dots').setAttribute('aria-label',`Part ${i+1} of ${les.ex.length}`)}
@@ -477,7 +532,28 @@ function talk(mode,n){
   buf+=d;if(buf.length<3){strip();return}
   const got=DIALLED[buf];buf='';if(got)land(got);else{strip();nudge(tape);say('No word starts like that. Try it again.')}
  }
+ /* Braille: a cell can mean different things, so it is read the way a braille reader would, from what is around it */
+ function cell(){
+  const c=buf;buf='';last='';if(!c){if(st.space)space();strip();write();return}
+  const word=text.slice(text.lastIndexOf(' ')+1),letter=Object.keys(BRL.LETTER).find(k=>BRL.LETTER[k]===c),digit=Object.keys(BRL.DIGIT).find(k=>BRL.DIGIT[k]===c),sign=Object.entries({...BRL.STRONG,...BRL.CHUNK}).find(([,v])=>v===c)?.[0],low=!word&&Object.entries(BRL.LOW).find(([,v])=>v===c)?.[0],mark=word&&Object.entries(BRL.MARK).find(([,v])=>v===c)?.[0];
+  strip();
+  if(c===BRL.NUM){numeral=true;say('Number sign. Now the digits.');write();return}
+  if(c===BRL.CAP){say('Capital sign.');write();return}
+  let got=numeral&&digit;if(!got){numeral=false;got=letter?letter.toUpperCase():(low||mark||sign||'').toUpperCase()}
+  if(!got||st.max&&got.length>1){nudge(el('stage'));say('That isn’t one I know. Try it again.');write();return}
+  if(st.max&&text.length>=st.max){say(`That’s all ${st.max}. Rub one out to change it.`);write();return}
+  change(text+got);parts.push(got.length);say(`That was ${nm(got)}.`);
+ }
+ /* a sign alone between spaces can be a whole word: C is CAN, SH is SHALL */
+ const parts=[...text].map(()=>1);
+ function whole(){
+  const k=text.lastIndexOf(' ')+1,w=text.slice(k).toLowerCase(),of=parts.at(-1)===w.length&&w&&!st.max?(BRL.ONE_OF[w]||BRL.WHOLE_OF[w]):'';
+  if(of){parts.pop();parts.push(of.length);change(text.slice(0,k)+of.toUpperCase())}
+ }
+ function space(){numeral=false;if(text&&!text.endsWith(' ')){whole();change(text+' ');parts.push(1)}}
+ const rubOut=()=>{if(buf){buf='';last='';strip();write();return}const k=parts.pop()||1;change(text.slice(0,-k));strip()};
  function commit(){
+  if(bra){if(buf)cell();return}
   if(nato){buf='';strip();return}
   clearTimeout(commitT);const code=cur,got=BACK[code];if(!code)return;cur='';
   if(!got){last='';strip();tape.classList.remove('shake');void tape.offsetWidth;tape.classList.add('shake');say('That isn’t a letter. Try it again.');return}
@@ -520,12 +596,12 @@ function talk(mode,n){
   const box=document.createElement('span');box.className='fixes';
   for(const g of fixes){
    const b=document.createElement('button');b.className='fix';b.textContent=g+'?';box.append(b);
-   b.onclick=()=>{halt();change(a.join?g.slice(a.from.length):text.replace(new RegExp('(?<![A-Z0-9])'+w+'(?![A-Z0-9])'),g));say(`Changed to ${g}.`)};
+   b.onclick=()=>{halt();parts.length=0;change(a.join?g.slice(a.from.length):text.replace(new RegExp('(?<![A-Z0-9])'+w+'(?![A-Z0-9])'),g));say(`Changed to ${g}.`)};
   }
   el('say').append(box);
  }
  function send(){
-  commit();const a=ex(),s=text.trim().replace(/ +/g,' '),fits=st.fits(s);
+  commit();if(bra)whole();const a=ex(),s=text.trim().replace(/ +/g,' '),fits=st.fits(s);
   if(s&&tried!==s&&!(fits&&(!a.ok||a.ok(s,MORSE)))){tried=s;say(`${fits?a.miss||'That doesn’t quite fit.':st.miss} Change it, or Send again to move on.`);return}
   if(s){
    /* sent again without a change: it's a name, or meant that way, so she remembers it */
@@ -533,29 +609,32 @@ function talk(mode,n){
    const w=tried===s&&!doubt?'':odd(a,s);
    if(w&&!(tried===s&&a.join)){query(a,s,w);return}
   }
-  halt();me.draft=null;save();text='';
+  halt();me.draft=null;save();text='';parts.length=0;
   if(++i<les.ex.length){
    begin();say(s?YAY[(n+i)%YAY.length]:HOW);
    if(s){const d=el('dog');clearTimeout(yapT);d.classList.add('down');yapT=setTimeout(()=>d.classList.remove('down'),180)}
   }else{off();leave=()=>{};finished(mode,les,st.free&&s?`<div class="sent"><small>${a.q}</small><p>${s}</p><span class="stamp">${LOGO}</span></div>`:'')}
  }
- if(nato)padKeys(el('face'),{dial,rub:()=>{if(buf){buf='';strip()}else if(text)el('rub').click()},num:on=>{digits=on;buf='';strip();say(on?'Now dial numbers. Press 123 again for words.':HOW)}});
+ const stop=bra?dotPad(el('stage'),{hit:d=>{wake();knock(d);if(buf.includes(d)){buf=buf.replace(d,'');last=''}else{buf=[...buf,d].sort().join('');last=d}strip();write()},chord:()=>{if(buf)cell()}}):()=>{};
+ if(bra){el('nextc').onclick=()=>{wake();cell()};el('swap').onclick=()=>{me.tool=me.tool==='stylus'?'machine':'stylus';save();strip()}}
+ else if(nato)padKeys(el('face'),{dial,rub:()=>{if(buf){buf='';strip()}else if(text)el('rub').click()},num:on=>{digits=on;buf='';strip();say(on?'Now dial numbers. Press 123 again for words.':HOW)}});
  else{
  key.onpointerdown=e=>{if(e.button)return;e.preventDefault();try{key.setPointerCapture(e.pointerId)}catch{}down()};
  key.onpointerup=key.onpointercancel=key.onlostpointercapture=up;
  key.oncontextmenu=e=>e.preventDefault();
  key.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
  }
- const kd=e=>{if(nato){typedKeys(e,chart.open,{dial,rub:()=>el('rub').click()});return}
+ const kd=e=>{if(bra){dotKeys(e,chart.open,el('stage'),cell,()=>el('rub').click());return}
+  if(nato){typedKeys(e,chart.open,{dial,rub:()=>el('rub').click()});return}
   if(e.code==='Space'&&!e.metaKey&&!e.ctrlKey&&!chart.open){e.preventDefault();if(!e.repeat)down()}};
- const ku=e=>{if(!nato&&e.code==='Space'&&!chart.open){e.preventDefault();up()}};
+ const ku=e=>{if(!nato&&!bra&&e.code==='Space'&&!chart.open){e.preventDefault();up()}};
  const hide=()=>up(),size=()=>{if(!isDown)strip();if(nato)fitPhone()};
  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',hide);addEventListener('resize',size);
- const off=()=>{commit();halt();clearTimeout(yapT);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',hide);removeEventListener('resize',size)};
+ const off=()=>{commit();halt();stop();clearTimeout(yapT);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',hide);removeEventListener('resize',size)};
  leave=off;
- el('hear').onclick=()=>{wake();prime();play()};if(nato)el('lift').onclick=()=>{if(text)el('hear').click()};
- el('rub').onclick=()=>{halt();cur=last='';strip();change(text.slice(0,-1));say(HOW)};
- if(st.space)el('gap').onclick=()=>{commit();if(text&&!text.endsWith(' '))change(text+' ')};
+ if(!bra)el('hear').onclick=()=>{wake();prime();play()};if(nato)el('lift').onclick=()=>{if(text)el('hear').click()};
+ if(bra)el('rub').onclick=()=>{rubOut();say(HOW)};else el('rub').onclick=()=>{halt();cur=last='';strip();change(text.slice(0,-1));say(HOW)};
+ if(st.space&&!bra)el('gap').onclick=()=>{commit();if(text&&!text.endsWith(' '))change(text+' ')};
  el('send').onclick=send;
  el('help').onclick=()=>{halt();cur='';strip();chart.showModal()};
  el('shut').onclick=()=>chart.close();chart.onclick=e=>{if(e.target===chart)chart.close()};
@@ -645,10 +724,110 @@ function ring(mode,n){
  document.fonts.ready.then(()=>{if(app.contains(tape)&&!locked)size()});
 }
 
+/* ---------- braille screens ---------- */
+BRL.ONE_OF=Object.fromEntries(Object.entries(BRL.ONE).map(([w,l])=>[l,w]));
+BRL.WHOLE_OF={ch:'child',sh:'shall',th:'this',wh:'which',ou:'out',st:'still'};
+const dotsOf=c=>{const a=[...c];return a.length<2?`dot ${a[0]}`:`dots ${a.slice(0,-1).join(', ')} and ${a.at(-1)}`};
+const cellPic=c=>`<svg class="cell" viewBox="0 0 40 60" role="img" aria-label="${c?dotsOf(c):'empty'}">${[1,2,3,4,5,6].map(d=>{const x=d>3?30:10,y=10+((d-1)%3)*20;return c.includes(d)?`<circle cx="${x}" cy="${y+1.4}" r="8" fill="#a8134c"/><circle cx="${x}" cy="${y}" r="8" fill="#f0432a"/>`:`<circle cx="${x}" cy="${y}" r="3" fill="#f3bfd0"/>`}).join('')}</svg>`;
+/* dots can go down one at a time or together. When two or more fingers lift, that was a chord. Returns a clean-up. */
+function dotPad(stage,{hit,chord}){
+ const down=new Set();let many=false;
+ stage.onpointerdown=e=>{const t=e.target.closest('[data-dot]');if(!t||e.button)return;e.preventDefault();down.add(e.pointerId);if(down.size>1)many=true;hit(t.dataset.dot)};
+ stage.onkeydown=e=>{const t=e.target.closest?.('[data-dot]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();const d=t.dataset.dot;hit(d);stage.querySelector(`[data-dot="${d}"]`)?.focus()}};
+ stage.oncontextmenu=e=>e.preventDefault();
+ const quiet=e=>e.preventDefault(),lift=e=>{if(!down.delete(e.pointerId)||down.size)return;if(many){many=false;chord()}};
+ stage.addEventListener('touchstart',quiet,{passive:false});addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+ return()=>{removeEventListener('pointerup',lift);removeEventListener('pointercancel',lift)};
+}
+/* on a keyboard: 1 to 6 for the dots, space or Enter to finish */
+function dotKeys(e,off,stage,next,rub){
+ if(off||e.metaKey||e.ctrlKey||e.altKey||e.target.closest?.('button'))return;
+ if(/^[1-6]$/.test(e.key)&&!e.repeat){e.preventDefault();stage.querySelector(`[data-dot="${e.key}"]`).dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:99}));dispatchEvent(new PointerEvent('pointerup',{pointerId:99}))}
+ else if(e.key===' '||e.key==='Enter'){e.preventDefault();next?.()}else if(e.key==='Backspace'){e.preventDefault();rub?.()}
+}
+
+/* Write: press the dots for each cell; it lands the moment it is right. Read: the other way round. */
+function braille(mode,n){
+ const les=lesson(mode,n),st=les.st,RD=mode==='read';
+ let i=0,wi=0,pos=0,on='',last='',typed='',shown=false,locked=false,misses=0,moveT;
+ const hasNum=les.ex.some(e=>/\d/.test(e.t));
+ app.innerHTML=`<div class="class braille">${header(n,RD?'Read':'Write',st)}
+ <div class="dots" id="dots" role="img"></div><p class="ask" id="ask" role="status"></p>
+ ${RD?'<div class="paper" id="paper"></div><div class="answer" id="answer"></div>':'<div class="rack" id="rack"></div><div class="stage" id="stage"></div>'}
+ <div class="row foot">${RD?'<i></i>':`<div class="swap" id="swap" role="group" aria-label="Write with">${[['stylus','Stylus'],['machine','Machine']].map(([k,t])=>`<button data-t="${k}">${t}</button>`).join('')}</div>`}${rb('skip','skip','Skip')}</div></div>`;
+ const ex=()=>les.ex[i],say=t=>{el('ask').textContent=t},units=()=>ex().w[wi],unit=()=>units()[pos];
+ const is=u=>{const l=nm(u.l);return`${l[0].toUpperCase()+l.slice(1)} is ${dotsOf(u.c)}`};
+ const later=(fn,ms)=>{locked=true;clearTimeout(moveT);moveT=setTimeout(()=>{locked=false;fn()},ms)};
+ const letters=t=>t.replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+ const how=()=>{
+  const e=ex();
+  if(RD)return e.k==='meet'?`This is ${nm(e.t)}: ${dotsOf(e.w[0].at(-1).c)}`:e.k==='pick'?'What does this say?':'Type what it says.';
+  return shown||e.k==='meet'?is(unit()):e.w.length>1?'':me.tool==='stylus'?'Poke the dots with the stylus.':'Press the keys, together or one by one.';
+ };
+ function paint(){
+  const e=ex();
+  el('dots').innerHTML=les.ex.map((_,j)=>`<b class="${j<i?'past':j===i?'on':''}"></b>`).join('');el('dots').setAttribute('aria-label',`Part ${i+1} of ${les.ex.length}`);
+  if(RD)return;
+  const u=units(),c=u.length,room=Math.min(innerWidth,520)-40,w=Math.min(62,(room-(c-1)*6)/c);
+  el('rack').innerHTML=(e.w.length>1?`<p class="line">${e.t.split(' ').map((x,j)=>j===wi?`<b>${x}</b>`:x).join(' ')}</p>`:'')+`<div class="tiles" style="--w:${w.toFixed(1)}px">${u.map((x,j)=>`<span class="btile ${j<pos?'ok':j===pos?'on':''}${x.l.length>1?' long':''}"><span>${x.l}</span>${cellPic(j<pos?x.c:j===pos?on:'')}</span>`).join('')}</div><div class="shelf" style="width:${Math.min(room+14,c*(w+6)+20)}px"></div>`;
+  tool();
+ }
+ const tool=()=>{el('stage').innerHTML=BRL_TOOL[me.tool](on,+last,shown||ex().k==='meet'?unit()?.c||'':'');for(const b of el('swap').children)b.setAttribute('aria-pressed',b.dataset.t===me.tool)};
+ function begin(){
+  wi=pos=0;on=last=typed='';shown=false;misses=0;locked=false;const e=ex();
+  if(RD){
+   const c=e.w.flat().length,longest=Math.max(...e.w.map(w=>w.length)),room=Math.min(innerWidth,520)-84,size=Math.min(e.k==='type'?46:108,room/(longest*1.28),c>9?26:c>5?34:108)*(innerHeight<720&&e.k==='type'?.76:1);
+   el('paper').innerHTML=e.w.map(w=>`<span>${w.map(u=>cellPic(u.c)).join('')}</span>`).join('');el('paper').style.setProperty('--w',size.toFixed(1)+'px');
+   el('answer').innerHTML=e.k==='meet'?`<div class="meets">${e.t.length>1&&nm(e.t)!==e.t?nm(e.t):e.t}</div><button class="go" id="got">Got it</button>`:e.k==='pick'?`<div class="four">${e.opts.map(o=>`<button data-o="${o}" aria-label="${nm(o)}">${o}</button>`).join('')}</div>`:`<div class="reply" id="reply"></div>${QWERTY(hasNum)}`;
+   if(el('got'))el('got').onclick=()=>advance();if(e.k==='type')reply();
+  }
+  paint();say(how());
+ }
+ function advance(){clearTimeout(moveT);locked=false;if(++i<les.ex.length)begin();else{off();leave=()=>{};finished(mode,les)}}
+
+ /* Write */
+ function hit(d){
+  if(locked)return;wake();knock(+d);if(on.includes(d)){on=on.replace(d,'');last=''}else{on=[...on,d].sort().join('');last=d}
+  paint();const u=unit();
+  if(on===u.c){later(()=>{on=last='';shown=false;if(++pos>=units().length){pos=0;if(++wi>=ex().w.length){advance();return}}paint();say(how())},110);return}
+  if(on.length>=u.c.length){
+   const was=on,one=st.no<6&&Object.keys(BRL.LETTER).find(k=>BRL.LETTER[k]===was);shown=true;nudge(el('stage'));
+   say(one?`That’s ${one.toUpperCase()}. ${is(u)}.`:`Not quite. ${is(u)}.`);later(()=>{on=last='';paint()},260);
+  }
+ }
+ /* Read. Spaces and punctuation are filled in for you, and each word is checked as it is finished. */
+ function reply(){
+  let k=0;el('reply').innerHTML=ex().t.split(' ').map(w=>`<span>${[...w].map(c=>/[A-Za-z0-9]/.test(c)?`<b>${typed[k++]||''}</b>`:`<s>${c}</s>`).join('')}</span>`).join('');el('reply').classList.toggle('small',ex().t.length>9);
+ }
+ function type(l){
+  if(locked||ex().k!=='type')return;typed+=l;reply();const words=ex().t.split(' ').map(letters);let a=0,w='';for(const x of words){if(typed.length<=a+x.length){w=x;break}a+=x.length}
+  if(typed.length<a+w.length)return;
+  if(typed.slice(a)!==w){const was=typed.slice(a);nudge(el('reply'));say(++misses>1?`Not ${was}. It says ${w}.`:`Not ${was}. Look again.`);later(()=>{typed=typed.slice(0,a);reply()},420);return}
+  misses=0;if(typed.length===letters(ex().t).length){say(`Yes, ${ex().t}`);later(advance,450)}else say(how());
+ }
+ const rub=()=>{if(!locked&&RD&&ex().k==='type'){typed=typed.slice(0,-1);reply()}};
+ let stop=()=>{};
+ if(RD)el('answer').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled||locked)return;const x=b.dataset;
+  if(x.l)type(x.l);else if('x'in x)rub();
+  else if(x.o){if(x.o===ex().t){b.classList.add('yes');say(`Yes, ${nm(x.o)}.`);later(advance,420)}else{b.disabled=true;nudge(b);say(`Not ${nm(x.o)}. Look again.`)}}};
+ else{
+  stop=dotPad(el('stage'),{hit,chord:()=>{if(!locked&&on){on=last='';shown=true;nudge(el('stage'));paint();say(`Not quite. ${is(unit())}.`)}}});
+  el('swap').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;me.tool=b.dataset.t;save();on=last='';paint();say(how())};
+ }
+ const kd=e=>{if(RD){if(ex().k==='type'&&/^[a-z0-9]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();type(e.key.toUpperCase())}else if(e.key==='Backspace'){e.preventDefault();rub()}}else dotKeys(e,false,el('stage'))};
+ const size=()=>{if(!locked&&!RD)paint()};
+ addEventListener('keydown',kd);addEventListener('resize',size);
+ const off=()=>{clearTimeout(moveT);stop();removeEventListener('keydown',kd);removeEventListener('resize',size)};
+ leave=off;
+ el('help').onclick=()=>{if(locked)return;shown=true;if(!RD){paint();say(is(unit()))}else say(`It says ${ex().t.length>1&&nm(ex().t)!==ex().t?nm(ex().t):ex().t}`)};
+ el('skip').onclick=()=>advance();
+ knobs('braille');begin();
+}
+
 function route(){
  leave();leave=()=>{};
- const h=location.hash.slice(1),m=/^(send|listen|chat|say|hear|call)-(\d+)$/.exec(h);
- if(m&&+m[2]>=1&&+m[2]<=total(m[1])){const code=codeOf(m[1]),slot=code==='nato'?'npane':'pane';if(me[slot]!==m[1]){me[slot]=m[1];save()}(m[1]==='chat'||m[1]==='call'?talk:code==='nato'?ring:klass)(m[1],+m[2])}else if(PANES[h])classes(h);else languages();
+ const h=location.hash.slice(1),m=/^(send|listen|chat|say|hear|call|write|read|note)-(\d+)$/.exec(h);
+ if(m&&+m[2]>=1&&+m[2]<=total(m[1])){const code=codeOf(m[1]),slot=SLOT[code];if(me[slot]!==m[1]){me[slot]=m[1];save()}(m[1]==='chat'||m[1]==='call'||m[1]==='note'?talk:code==='nato'?ring:code==='braille'?braille:klass)(m[1],+m[2])}else if(PANES[h])classes(h);else languages();
  scrollTo(0,0);
 }
 addEventListener('hashchange',()=>{shut();route()});
