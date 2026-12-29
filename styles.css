@@ -188,3 +188,34 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 .fixes{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:6px 0 12px}
 .fix{min-height:44px;padding:4px 18px 7px;border:3px solid var(--ink);border-radius:14px;background:#fff;box-shadow:0 3px 0 var(--drop);font:600 17px/1.2 var(--fd)}
 @media(max-height:720px){.chat .stamp{padding:2px;margin-bottom:0}.chat .note .stamp svg{width:26px;height:25px}}
+
+/* NATO: an old telephone */
+.phone{flex:1 1 auto;display:flex;flex-direction:column;justify-content:flex-end;margin-top:14px;min-height:0}
+.handset{flex:0 1 122px;min-height:0;width:100%;margin-bottom:-6px;overflow:visible}.handset svg{width:100%;height:100%;overflow:visible}.handset.away{display:none}
+.handset .lift{transform-box:fill-box;transform-origin:50% 100%}.handset.rung .lift{animation:ringing .5s}
+@keyframes ringing{0%,100%{transform:none}15%{transform:translateY(-9px) rotate(-3deg)}35%{transform:translateY(-9px) rotate(3deg)}55%{transform:translateY(-9px) rotate(-2deg)}75%{transform:translateY(-5px) rotate(2deg)}}
+.body{position:relative;flex:none;padding:12px 26px 26px}.shell{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(4px 7px 0 var(--drop))}
+.face{position:relative}.rotary{width:112px;height:112px;margin:0 auto 10px}
+.face button{border:3px solid var(--ink);border-radius:14px;background:var(--pale);box-shadow:0 5px 0 var(--ink);font-family:var(--fd);font-weight:700;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.face button:active,.face .yes{transform:translateY(4px);box-shadow:0 1px 0 var(--ink);background:var(--yellow)}.face button:disabled{opacity:.45}
+.picks{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;padding:0 10px 4px}.picks button{min-height:50px;font-size:19px}.picks.one{grid-template-columns:1fr}.picks.one button{min-height:64px;font-size:28px;background:var(--yellow)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.pad button{height:46px;display:flex;align-items:center;justify-content:center;gap:7px;font-size:18px}
+.pad b{font-size:20px;letter-spacing:.04em}.pad small{font:600 14px/1 var(--fb);opacity:.75}.pad b:empty+small,.pad.nums small{font:700 21px/1 var(--fd);opacity:1}.pad.nums b{display:none}
+.pad svg,.abc svg{width:24px;height:24px;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.pad [aria-pressed=true]{background:var(--yellow)}.pad [data-num]:disabled{visibility:hidden}
+.dialling .body:has(.abc){padding-inline:21px}
+.abc{display:grid;gap:9px}.abc div{display:flex;justify-content:center;gap:4px}.abc button{flex:0 1 32px;height:44px;border-width:2px;border-radius:9px;box-shadow:0 3px 0 var(--ink);font-size:18px}.abc [data-x]{flex:0 1 50px}
+.dialling .tape{margin-bottom:0;overflow:visible}
+.words{position:absolute;inset:0 40px;overflow:hidden;display:flex;align-items:center;justify-content:flex-end}.words span{display:flex;align-items:center;gap:20px;font:700 22px/1 var(--fd);flex:none;margin-right:auto;padding-right:4px}
+.dialling .words b{position:relative;top:0;transform:none;height:auto;border:0;border-radius:0}.words b+b::before{content:"";position:absolute;left:-13px;top:calc(50% - 3px);width:6px;height:6px;border-radius:50%;background:var(--ink)}
+.words .new{color:var(--poppy)}.words .hint{opacity:.55}.words em{display:flex;gap:7px}.dialling .words i{position:static;transform:none;width:12px;height:12px;border-radius:50%}
+.slots{position:absolute;inset:0 34px;display:flex;align-items:center;justify-content:center;gap:5px}.slots s{width:10px}
+.dialling .slots b{position:static;transform:none;flex:0 1 40px;height:52px;border:0;border-bottom:4px solid var(--ink);border-radius:0;display:grid;place-items:center;font:700 min(34px,calc(250px/var(--k)*1.15))/1 var(--fd)}
+.dialling .tape.big{height:104px;margin-top:22px}
+.dialling .ask{min-height:25px}.dialling .foot{margin-top:14px}.dialling.chat .say{min-height:40px}
+.dialling .rack{flex:0 1 auto}
+.dialling.chat .pad button{height:42px}.dialling.chat .phone{margin-top:12px;flex-grow:0}
+@media(max-height:800px){.dialling.chat .tape{display:none}.dialling.chat .phone{margin-top:0}}
+@media(max-height:720px){.phone{margin-top:8px}.rotary{display:none}.pad{gap:8px}.pad button,.dialling.chat .pad button{height:38px}.body{padding:10px 26px 22px}.dialling .foot{margin-top:8px}.dialling .tape{height:54px}.dialling .tape.big{height:84px;margin-top:14px}}
+@media(prefers-reduced-motion:reduce){.handset.rung .lift{animation:none}}
+/* the word is already on the buttons here, so the strip gives its room to the handset */
+.dialling:has(.picks) .tape{display:none}

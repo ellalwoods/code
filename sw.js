@@ -1,6 +1,6 @@
 /* Opens instantly from the saved copy, and fetches a fresh one in the background for next time. */
-const CACHE = 'poppycock-v6';
-const FILES = ['./', 'styles.css', 'chat.js', 'words.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/dynapuff.woff2', 'fonts/gabarito.woff2'];
+const CACHE = 'poppycock-v7';
+const FILES = ['./', 'styles.css', 'chat.js', 'nato.js', 'words.js', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/dynapuff.woff2', 'fonts/gabarito.woff2'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

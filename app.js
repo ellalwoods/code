@@ -24,24 +24,56 @@ const LEVELS=[
  {part:'Sentences',name:'Phrases',len:62,eg:'SEE YOU SOON',bank:B.phrase,n:3},
  {part:'Sentences',name:'Full sentences',len:70,eg:'THE STORM HAS PASSED',bank:B.sentence,n:2}
 ];
-for(const s of CHAT)s.len=s.asks.length/s.per;
-for(const track of [LEVELS,CHAT]){let at=1;track.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1})}
+const natoLevels=(...len)=>[['Letters','Meet the words','A is ALFA, B is BRAVO'],['Letters','Letter pairs','QX, BN, TW'],['Words','Short words','CAT, RAIN, QUIZ'],['Words','Longer words','Names and places'],['In between','Numbers','9 is NINER'],['Real life','Over the phone','Booking codes and addresses']].map(([part,name,eg],i)=>({part,name,eg,len:len[i]}));
+const SAY=natoLevels(26,8,10,8,6,8), HEAR=natoLevels(6,6,10,10,5,8);HEAR[0].name='Single letters';HEAR[4].eg='Number plates and postcodes';
+for(const s of [...CHAT,...NATO_CHAT])s.len=s.asks.length/s.per;
+for(const track of [LEVELS,CHAT,SAY,HEAR,NATO_CHAT]){let at=1;track.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1})}
 /* Send and Listen share a ladder; Chat has its own */
-const levels=mode=>mode==='chat'?CHAT:LEVELS, total=mode=>levels(mode).at(-1).to;
+const TRACKS={send:LEVELS,listen:LEVELS,chat:CHAT,say:SAY,hear:HEAR,call:NATO_CHAT};
+const levels=mode=>TRACKS[mode], total=mode=>levels(mode).at(-1).to;
 
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const NAMES={'.':'full stop',',':'comma','?':'question mark','/':'slash'};
 const nm=c=>NAMES[c]||c;
 
+/* NATO: learn a word by picking it from four that share its letter, then dial it from memory.
+   Hearing CHARLIE gives the C away, so Listen is about holding a whole word in your head. */
+function natoLesson(mode,n){
+ const H=mode==='hear',st=levels(mode).find(s=>n<=s.to),i=n-st.from,r=rng(n*6007+(H?5:0)),AZ=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],D10=[...'0123456789'];
+ const deal=(pool,per,seed)=>{const at=i*per,o=[];for(let k=0;k<per;k++){const j=at+k,round=Math.floor(j/pool.length);o.push(shuffle(pool,rng(seed+round))[j%pool.length])}return o};
+ const pick=t=>({k:'pick',t,opts:shuffle([NATO[t],...DECOYS[t]],r)}),meet=t=>({k:'meet',t}),ask=t=>({k:H?'type':'dial',t});
+ const some=(pool,c)=>{let o=[];while(o.length<c){const x=shuffle(pool,r);if(x[0]===o.at(-1))x.push(x.shift());o=o.concat(x)}return o.slice(0,c)};
+ const BC=[...'BCDFGHJKLMNPQRTVWXYZ'],one=a=>a[Math.floor(r()*a.length)],fill=f=>f.replace(/L/g,()=>one(BC)).replace(/9/g,()=>one(D10));
+ let ex,title;
+ switch(st.no){
+  case 1:
+   if(H)ex=deal(AZ,8,31).map(ask),title='Single letters';
+   else{
+    const g=i>>1,a=AZ[g*2],b=AZ[g*2+1],all=AZ.slice(0,g*2+2),old=all.slice(0,-2);
+    if(i%2)ex=[...shuffle([a,b],r),...some(old.length?old:[b,a],6)],ex=shuffle(ex,r).map(pick),title=`Everything up to ${b}`;
+    else ex=[meet(a),meet(b),...some([a,b],4).map(pick),...some(old,old.length?2:0).map(pick)],title=`Meet ${a} and ${b}`;
+   }break;
+  case 2:{const l=deal(AZ,H?12:10,H?77:41);ex=[];for(let k=0;k<l.length;k+=2)ex.push(ask(l[k]===l[k+1]?l[k]+AZ[(AZ.indexOf(l[k])+7)%26]:l[k]+l[k+1]));title=ex.slice(0,3).map(e=>e.t).join(', ');break}
+  case 3:ex=deal(NATO_BANK.short,H?5:4,H?91:53).map(ask);break;
+  case 4:ex=deal(NATO_BANK.long,H?4:3,H?97:59).map(ask);break;
+  case 5:
+   if(!H&&i<2){const d=D10.slice(i*5,i*5+5);ex=[...d.map(meet),...shuffle(d,r).map(pick)];title=`Meet ${d[0]} to ${d[4]}`}
+   else if(!H&&i===2)ex=shuffle(D10,r).map(pick),title='All ten numbers';
+   else ex=['LL99LL','9999','9LL9LL','LLL999',...(H?['99LL']:[])].map(f=>ask(fill(f)));break;
+  default:{const p=deal(NATO_BANK.phone,1,H?13:7),w=deal(NATO_BANK.long,1,H?17:29);ex=[fill('LL9L9L'),p[0],w[0]].map(ask)}
+ }
+ return{n,st,title:title||ex.slice(0,st.no>3?1:3).map(e=>e.t).join(', '),ex};
+}
 /* a Chat class is a few of Poppy's prompts, in the order they are written */
-function chatLesson(n){
- const st=CHAT.find(s=>n<=s.to),i=(n-st.from)*st.per,ex=st.asks.slice(i,i+st.per);
+function chatLesson(mode,n){
+ const st=levels(mode).find(s=>n<=s.to),i=(n-st.from)*st.per,ex=st.asks.slice(i,i+st.per);
  return{n,st,title:ex[0].from&&!ex[0].join?ex[0].from+' …':ex[0].q,ex};
 }
 /* A class is a title and a short list of exercises. mode is 'send' or 'listen'; each has its own track. */
 function lesson(mode,n){
- if(mode==='chat')return chatLesson(n);
+ if(mode==='chat'||mode==='call')return chatLesson(mode,n);
+ if(mode==='say'||mode==='hear')return natoLesson(mode,n);
  const st=LEVELS.find(s=>n<=s.to), i=n-st.from, r=rng(n*7919+(mode==='listen'?13:0));
  const hear=(t,pool)=>{const near=shuffle(pool.filter(x=>x!==t),r).sort((a,b)=>Math.abs(a.length-t.length)-Math.abs(b.length-t.length));return{k:'hear',t,opts:shuffle([t,...near.slice(0,3)],r)}};
  const ask=(t,pool)=>mode==='listen'?hear(t,pool):{k:'send',t};
@@ -60,11 +92,13 @@ function lesson(mode,n){
 
 /* ---------- saved state ---------- */
 const SAVE='learn-codes-v1';
-let me={send:[],listen:[],chat:[],draft:null,words:[],pane:'send',speed:0,mute:false};
+let me={send:[],listen:[],chat:[],say:[],hear:[],call:[],npane:'say',draft:null,words:[],pane:'send',speed:0,mute:false};
 try{me={...me,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 if(!['send','listen','chat'].includes(me.pane))me.pane='chat';
 if(!Array.isArray(me.words))me.words=[];
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(me))}catch{}};
+/* which code a pane belongs to */
+const codeOf=mode=>['say','hear','call'].includes(mode)?'nato':'morse';
 const next=mode=>{const d=new Set(me[mode]);let n=1;while(n<total(mode)&&d.has(n))n++;return n};
 const SPEED=[['Slow',120],['Medium',90],['Fast',60]];
 const unit=()=>SPEED[me.speed][1];
@@ -82,6 +116,28 @@ function wake(){
  }catch{}
 }
 const tone=on=>{if(ac)gain.gain.setTargetAtTime(on&&!me.mute?.2:0,ac.currentTime,.004)};
+
+/* the phone's own voice reads NATO words out. With sound off, or no voice, the words are shown instead. */
+const synth=window.speechSynthesis;let voiceRun=0,primed=false;try{synth?.getVoices()}catch{}
+const mute=()=>{voiceRun++;try{synth?.cancel()}catch{}};
+const voiceless=()=>{try{return me.mute||!synth||!synth.getVoices().length}catch{return true}};
+const voice=()=>{const v=synth.getVoices(),f=l=>v.find(x=>x.lang.replace('_','-')===l&&x.localService)||v.find(x=>x.lang.replace('_','-')===l);return f('en-AU')||f('en-GB')||v.find(x=>x.lang.startsWith('en'))||null};
+/* iPhones only let an app speak if it first spoke during a tap */
+const prime=()=>{if(primed||!synth)return;primed=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;synth.speak(u)}catch{}};
+async function speak(t,each=()=>{}){
+ mute();const id=voiceRun,wait=ms=>new Promise(r=>setTimeout(r,ms)),quiet=voiceless();
+ for(let i=0;i<t.length;i++){
+  const c=t[i];if(c===' '){await wait(260);if(id!==voiceRun)return false;continue}
+  each(c,i);
+  if(quiet)await wait([800,600,400][me.speed]);
+  else{
+   await new Promise(r=>{const u=new SpeechSynthesisUtterance(SOUND[c]||NATO[c].toLowerCase()),v=voice(),T=setTimeout(r,2600);if(v){u.voice=v;u.lang=v.lang}else u.lang='en-AU';u.rate=[.85,1,1.2][me.speed];u.onend=u.onerror=()=>{clearTimeout(T);r()};speak.u=u;synth.speak(u)});
+   if(id!==voiceRun)return false;await wait([180,60,0][me.speed]);
+  }
+  if(id!==voiceRun)return false;
+ }
+ return true;
+}
 
 /* ---------- drawings ---------- */
 const O='#a8134c',G='#ffd94d',G2='#f0b429',R='#f0432a',CR='#fff5f8',BL='#a9d8f7',BD='#7fbce3';
@@ -105,10 +161,22 @@ const LANGS=[
  ['Braille','#d9ccf7','#b5a1e6',[0,1,2,3,4,5].map(i=>{const x=42+(i%2)*34,y=28+(i>>1)*29,on=[1,0,1,1,1,0][i];return on?`<circle cx="${x}" cy="${y+3}" r="11" fill="#a8134c"/><circle cx="${x}" cy="${y}" r="11" fill="#e8663d"/><path d="M${x-5} ${y-3}q3-4 7-3" fill="none" stroke="#fbc3a8"/>`:`<circle cx="${x}" cy="${y}" r="8" fill="#d8caad" stroke="#a89a7c"/>`}).join('')],
  ['Auslan','#cfe3ae','#a5c47c',hand(39,65,-10,-1,'#b87448')+hand(81,65,10,1,'#ffc09f')]
 ];
+/* old telephone. The body stretches to fit its buttons; the handset sits on top. */
+const HANDSET=`<svg viewBox="6 2 342 122" preserveAspectRatio="xMidYMax meet" aria-hidden="true" stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M104 82h30v50h-30zM220 82h30v50h-30z" fill="#c42f1a"/><g class="lift"><path d="M22 72C16 30 50 10 94 14Q177 2 260 14C304 10 338 30 332 72Q330 92 308 92H262Q242 92 240 74Q238 56 222 55Q177 50 132 55Q116 56 114 74Q112 92 92 92H46Q24 92 22 72Z" fill="${R}"/><path d="M23 74Q24 92 46 92H92Q112 92 114 74Q104 82 88 82H48Q32 82 23 74ZM331 74Q330 92 308 92H262Q242 92 240 74Q250 82 266 82H306Q322 82 331 74Z" fill="#c42f1a"/><path d="M52 32Q70 22 96 25" fill="none" stroke="#ff9d86" stroke-width="6"/></g><path d="M96 78h46v14H96zM212 78h46v14h-46z" fill="${G}"/></svg>`;
+const SHELL=`<svg class="shell" viewBox="0 0 354 246" preserveAspectRatio="none" aria-hidden="true" stroke="${O}" stroke-width="3" stroke-linejoin="round"><g vector-effect="non-scaling-stroke"><path vector-effect="non-scaling-stroke" d="M34 2C19 2 12 12 11 28L4 220Q2 244 26 244H328Q352 244 350 220L343 28C342 12 335 2 320 2Z" fill="${R}"/><path vector-effect="non-scaling-stroke" d="M5 212L4 220Q2 244 26 244H328Q352 244 350 220L349 212Q347 230 326 230H28Q7 230 5 212Z" fill="#c42f1a"/></g></svg>`;
+const ROTARY=`<svg class="rotary" viewBox="0 0 112 112" aria-hidden="true" stroke="${O}" stroke-width="3" stroke-linecap="round"><circle cx="56" cy="58" r="51" fill="${O}" stroke="none"/><circle cx="56" cy="54" r="51" fill="${G}"/><circle cx="56" cy="54" r="45" fill="none" stroke="${G2}" stroke-width="2"/>${[...Array(10)].map((_,i)=>{const a=(-60+i*30)*Math.PI/180;return`<circle cx="${(56+33*Math.cos(a)).toFixed(1)}" cy="${(54+33*Math.sin(a)).toFixed(1)}" r="7" fill="${O}" stroke="none"/>`}).join('')}<circle cx="56" cy="54" r="18" fill="${CR}"/><svg x="46" y="44" width="20" height="20" viewBox="14 40 178 170" stroke="none">${DOG}</svg><path d="M96 80l10 7" stroke-width="6"/></svg>`;
+const PADS={2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'};
+const PAD=`<div class="pad">${[1,2,3,4,5,6,7,8,9].map(d=>`<button data-d="${d}" aria-label="${d}${PADS[d]?', '+[...PADS[d]].join(' '):''}"><b>${PADS[d]||''}</b><small>${d}</small></button>`).join('')}<button data-x aria-label="Rub out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6H21v12H8.500L3 12zM12 9.500l5 5M17 9.500l-5 5"/></svg></button><button data-d="0" aria-label="0"><b></b><small>0</small></button><button data-num aria-pressed="false">123</button></div>`;
+const phone=face=>`<div class="phone"><button class="handset" id="lift" aria-label="Hear it again">${HANDSET}</button><div class="body">${SHELL}<div class="face" id="face">${face}</div></div></div>`;
+/* the three keys you dial for each word. No two letters share the same three. */
+const digit=c=>Object.keys(PADS).find(d=>PADS[d].includes(c));
+const DIAL=Object.fromEntries(Object.entries(NATO).filter(([k])=>/[A-Z]/.test(k)).map(([k,w])=>[k,[...w.replace('-','')].slice(0,3).map(digit).join('')]));
+const DIALLED=Object.fromEntries(Object.entries(DIAL).map(([k,d])=>[d,k]));
 const I={
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>',
+ call:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
  key:'<path d="M3 19h18M6 19v-4h12v4M12 15v-4"/><circle cx="12" cy="7" r="4"/>',ear:'<path d="M7 9a5 5 0 0 1 10 0c0 4-4 4.500-4 8a3 3 0 0 1-5.500 1.500M10 9.500a2 2 0 0 1 4 0c0 1.500-1.500 1.800-1.500 3"/>',chat:'<path d="M4 4.500h16v11.500h-9l-5 4v-4H4zM8.500 10.300v0M12 10.300h4"/>',rub:'<path d="M8.500 6H21v12H8.500L3 12zM12 9.500l5 5M17 9.500l-5 5"/>',space:'<path d="M4 10v5h16v-5"/>',shut:'<path d="M5 5l14 14M19 5L5 19"/>',
  play:'<path d="M7 4.500v15l12-7.500z"/>',skip:'<path d="M5 5v14l9-7zM18 5v14"/>'
 };
@@ -141,10 +209,10 @@ function splash(){
  Promise.race([document.fonts.load('700 40px DynaPuff'),new Promise(r=>setTimeout(r,800))]).then(start,start);
 }
 function languages(){
- const done=me.send.length+me.listen.length+me.chat.length,all=total('send')+total('listen')+total('chat');
- app.innerHTML=`<div class="home"><h1><button class="brand" id="again" aria-label="Poppycock. Play the opening again">${LOGO}Poppycock</button></h1><ul class="codes">${LANGS.map(([n,f,e,art],i)=>{const t=i?'div':'button';return`<li><${t} class="code" ${i?'':'id="open"'} style="--f:${f};--e:${e}"><span><h2>${n}</h2><p>${i?'Soon':done?`${done} of ${all} done`:`${all} classes`}</p></span><svg viewBox="12 14 94 92" aria-hidden="true" stroke="#a8134c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${art}</svg></${t}></li>`}).join('')}</ul></div>`;
+ const tally=PANES_OF=>{const m=PANES_OF.map(p=>p[0]),done=m.reduce((t,k)=>t+me[k].length,0),all=m.reduce((t,k)=>t+total(k),0);return done?`${done} of ${all} done`:`${all} classes`},ready=['morse','nato'];
+ app.innerHTML=`<div class="home"><h1><button class="brand" id="again" aria-label="Poppycock. Play the opening again">${LOGO}Poppycock</button></h1><ul class="codes">${LANGS.map(([n,f,e,art],i)=>{const k=ready[i],t=k?'button':'div';return`<li><${t} class="code" ${k?`data-go="${k}"${i?'':' id="open"'}`:''} style="--f:${f};--e:${e}"><span><h2>${n}</h2><p>${k?tally(PANES[k]):'Soon'}</p></span><svg viewBox="12 14 94 92" aria-hidden="true" stroke="#a8134c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${art}</svg></${t}></li>`}).join('')}</ul></div>`;
  el('again').onclick=()=>{wake();splash()};
- el('open').onclick=()=>go('morse');
+ for(const b of app.querySelectorAll('[data-go]'))b.onclick=()=>go(b.dataset.go);
 }
 
 const T='#8f0f40';
@@ -153,15 +221,16 @@ const RARE=[['#3f74e0','#6391ea','#fff'],['#a8134c','#c23a6d','#fff']];
 const CORNER=['0 0','100% 0','100% 100%','0 100%'];
 /* colours and corners are picked from the class number, so a finished tile never changes */
 const dye=m=>{const [a,b,t]=m%14===8?RARE[0]:m%14===1&&m>1?RARE[1]:PAIRS[(m*5+(m/6|0)*4)%7];return`--a:${a};--b:${b};--t:${t};--at:${CORNER[(m*7+(m/4|0))%4]}`};
-const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7','Open prompts':'#ffd94d'};
-const PANES=[['send','key','Send'],['listen','ear','Listen'],['chat','chat','Chat']];
+const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7','Real life':'#cfe3ae','Open prompts':'#ffd94d'};
+const PANES={morse:[['send','key','Send'],['listen','ear','Listen'],['chat','chat','Chat']],nato:[['say','call','Say'],['hear','ear','Listen'],['call','chat','Chat']]};
+const TITLE={morse:'Morse Code',nato:'NATO Alphabet'};
 const svgI=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`;
-function classes(){
- const pane=me.pane;
- app.innerHTML=`<div class="strip">${rb('menu','menu','All codes')}</div><div class="sheet classes"><h2>Morse Code</h2>
- <div class="tabs" role="tablist">${PANES.map(([k,i,t])=>`<button role="tab" data-p="${k}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
+function classes(code){
+ const slot=code==='nato'?'npane':'pane',pane=me[slot];
+ app.innerHTML=`<div class="strip">${rb('menu','menu','All codes')}</div><div class="sheet classes"><h2>${TITLE[code]}</h2>
+ <div class="tabs" role="tablist">${PANES[code].map(([k,i,t])=>`<button role="tab" data-p="${k}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
  el('menu').onclick=()=>go('');
- for(const b of app.querySelectorAll('[data-p]'))b.onclick=()=>{me.pane=b.dataset.p;save();classes();app.querySelector('[aria-selected=true]').focus()};
+ for(const b of app.querySelectorAll('[data-p]'))b.onclick=()=>{me[slot]=b.dataset.p;save();classes(code);app.querySelector('[aria-selected=true]').focus()};
  const box=el('pane');
  const n=next(pane),d=new Set(me[pane]),LV=levels(pane),les=lesson(pane,n);
  box.innerHTML=`<button class="go goon" id="go">${d.size?'Continue':'Start'} class ${n}<small>Level ${les.st.no}: ${les.st.name}</small></button>
@@ -169,8 +238,8 @@ function classes(){
  const fill=x=>{const s=LV[x.dataset.i],g=x.lastElementChild;if(!x.open||g.childElementCount)return;
   g.innerHTML=Array.from({length:s.len},(_,k)=>{const m=s.from+k,y=d.has(m);return`<button data-n="${m}" class="n${y?' gem':''}${m===n&&!y?' cur':''}"${y?` style="${dye(m)}"`:''} aria-label="Class ${m}: ${lesson(pane,m).title}${y?', finished':''}">${m}</button>`}).join('')};
  for(const x of box.querySelectorAll('details')){fill(x);x.ontoggle=()=>fill(x)}
- box.onclick=e=>{const b=e.target.closest('[data-n]');if(b){wake();go(pane+'-'+b.dataset.n)}};
- el('go').onclick=()=>{wake();go(pane+'-'+n)};
+ box.onclick=e=>{const b=e.target.closest('[data-n]');if(b){wake();if(code==='nato')prime();go(pane+'-'+b.dataset.n)}};
+ el('go').onclick=()=>{wake();if(code==='nato')prime();go(pane+'-'+n)};
 }
 
 /* letters are centred on their own ink, not on the font's box, so every tile lines up */
@@ -183,12 +252,12 @@ const glyph=c=>{
 /* the top of every class, and the sound and speed buttons in it */
 const header=(n,title,st)=>`<div class="row">${rb('menu','menu','All codes')}<span class="brand">${LOGO}Poppycock</span><i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
  <div class="row"><button class="n" id="num" aria-label="Class ${n}. See all classes">${n}</button><h1>${title}<small>Level ${st.no}: ${st.name}</small></h1>${rb('help','help','Show the code')}</div>`;
-function knobs(){
+function knobs(code='morse'){
  const labels=()=>{const s=SPEED[me.speed][0];el('speed').lastElementChild.textContent=['Slow','Mid','Fast'][me.speed];el('speed').setAttribute('aria-label','Speed: '+s);
   el('snd').innerHTML=svgI(me.mute?'off':'on');el('snd').setAttribute('aria-label',me.mute?'Sound is off':'Sound is on')};
  el('speed').onclick=()=>{me.speed=(me.speed+1)%3;save();labels()};
- el('snd').onclick=()=>{me.mute=!me.mute;save();labels();tone(false)};
- el('num').onclick=()=>go('morse');el('menu').onclick=()=>go('');labels();
+ el('snd').onclick=()=>{me.mute=!me.mute;save();labels();tone(false);if(me.mute)mute()};
+ el('num').onclick=()=>go(code);el('menu').onclick=()=>go('');labels();
 }
 /* a class is over: save it, then show the finished patch, or the level-up screen after a level's last class */
 function finished(mode,les,sent=''){
@@ -197,8 +266,14 @@ function finished(mode,les,sent=''){
  if(up)app.innerHTML=`<div class="up"><div class="poppy"><svg viewBox="-16 30 250 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DOG}</svg></div>${sent}<h1>${nx?'Level up!':'All done!'}</h1><p>You finished level ${st.no}: ${st.name}.</p><div class="steps" role="img" aria-label="Level ${st.no} of ${levels(mode).length} finished">${levels(mode).map(l=>`<b class="${l.no<=st.no?'y':l.no===st.no+1?'z':''}">${l.no}</b>`).join('')}</div>${nx?`<button class="go" id="nx">Start level ${nx.st.no}: ${nx.st.name}</button>`:''}<button class="link" id="all">All levels</button></div>`;
  else app.innerHTML=`<div class="done">${sent||`<div class="n gem" style="${dye(n)}" aria-hidden="true">${n}</div>`}<h1>Class ${n} finished</h1><p>Next: ${nx.title}</p><button class="go" id="nx">Start class ${n+1}</button><button class="link" id="all">All levels</button></div>`;
  if(nx)el('nx').onclick=()=>{wake();go(mode+'-'+(n+1))};
- el('all').onclick=()=>go('morse');scrollTo(0,0);
+ el('all').onclick=()=>go(codeOf(mode));scrollTo(0,0);
 }
+
+/* letter tiles on their shelf, sized to fit */
+function shelf(rack,caps,c){
+  const room=Math.min(innerWidth,520)-52,size=Math.min(96,room/(c*1.14+.1),Math.max(64,innerHeight*.125));
+  rack.innerHTML=`<div class="caps" style="--c:${size.toFixed(1)}px">${caps}</div><div class="shelf" style="width:${Math.min(room+16,size*(c*1.14+.3)).toFixed(0)}px"></div>`;
+ }
 
 function klass(mode,n){
  const les=lesson(mode,n),L2=mode==='listen';
@@ -270,19 +345,15 @@ function klass(mode,n){
   if(e.k==='hear'){
    el('ask').textContent='What did you hear?';
    const caps=e.opts.map((o,j)=>`<button class="cap" data-o="${j}" aria-label="${nm(o)}">${o.length===1?glyph(o):o}</button>`).join('');
-   if(e.opts.every(o=>o.length===1))shelf(caps,e.opts.length);else rack.innerHTML=`<div class="opts ${t.length>8?'long':''}">${caps}</div>`;
+   if(e.opts.every(o=>o.length===1))shelf(rack,caps,e.opts.length);else rack.innerHTML=`<div class="opts ${t.length>8?'long':''}">${caps}</div>`;
   }else{
    /* the shelf holds one word at a time; a phrase is shown in full above it */
    const from=t.lastIndexOf(' ',Math.min(pos,t.length-1))+1,to=(t+' ').indexOf(' ',from),w=t.slice(from,to);
    if(t.includes(' '))el('ask').innerHTML=`${t.slice(0,from)}<b>${w}</b>${t.slice(to)}`;
    else el('ask').textContent=e.k==='meet'?`Meet ${nm(e.t)}`:t.length>1?'Send each letter':'Send it from memory';
-   shelf([...w].map((c,j)=>`<span class="cap ${from+j<pos?'ok':from+j===pos?'on':''}">${glyph(c)}</span>`).join(''),w.length);
+   shelf(rack,[...w].map((c,j)=>`<span class="cap ${from+j<pos?'ok':from+j===pos?'on':''}">${glyph(c)}</span>`).join(''),w.length);
   }
   strip();
- }
- function shelf(caps,c){
-  const room=Math.min(innerWidth,520)-52,size=Math.min(96,room/(c*1.14+.1),Math.max(64,innerHeight*.125));
-  rack.innerHTML=`<div class="caps" style="--c:${size.toFixed(1)}px">${caps}</div><div class="shelf" style="width:${Math.min(room+16,size*(c*1.14+.3)).toFixed(0)}px"></div>`;
  }
  function begin(){pos=0;cur='';shown=false;locked=false;paint();el('got').hidden=!(L2&&ex().k==='meet');say(L2?AGAIN:HOW);if(ex().k!=='send')play(ex().t)}
  function advance(){stopAll();i++;if(i<les.ex.length)begin();else finish()}
@@ -338,7 +409,7 @@ function klass(mode,n){
 }
 
 /* Chat: Poppy asks, you tap whatever you like. The app cannot know what is coming, so your own pause ends each letter. */
-const CHART=`<dialog id="chart" aria-label="The whole code"><div class="chart"><div class="row"><h2>The code</h2><i></i>${rb('shut','shut','Close')}</div><ul>${Object.entries(MORSE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||/\d/.test(b)-/\d/.test(a)||(a<b?-1:1)).map(([c,m])=>`<li><b>${c}</b><span role="img" aria-label="${[...m].map(x=>x==='.'?'dot':'dash').join(', ')}">${[...m].map(x=>`<i class="${x==='-'?'d':''}"></i>`).join('')}</span></li>`).join('')}</ul></div></dialog>`;
+const CHART=nato=>`<dialog id="chart" aria-label="The whole code"><div class="chart"><div class="row"><h2>The code</h2><i></i>${rb('shut','shut','Close')}</div><ul>${nato?Object.entries(NATO).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||(a<b?-1:1)).map(([c,w])=>`<li><b>${c}</b>${w}</li>`).join(''):Object.entries(MORSE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||/\d/.test(b)-/\d/.test(a)||(a<b?-1:1)).map(([c,m])=>`<li><b>${c}</b><span role="img" aria-label="${[...m].map(x=>x==='.'?'dot':'dash').join(', ')}">${[...m].map(x=>`<i class="${x==='-'?'d':''}"></i>`).join('')}</span></li>`).join('')}</ul></div></dialog>`;
 /* spelling: the dictionary is big, so it only loads when a Chat class opens. Until then nothing is flagged. */
 let dict=null,asked=false;
 function learnWords(){
@@ -360,21 +431,23 @@ function guess(w){
  return[...near].sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
 }
 const YAY=['Yes!','Nice.','Good one.','Ha!','Lovely.','Woof.'];
-function talk(n){
- const les=lesson('chat',n),st=les.st,saved=me.draft?.n===n&&les.ex[me.draft.i]?me.draft:null;
+function talk(mode,n){
+ const nato=mode==='call',les=lesson(mode,n),st=les.st,saved=me.draft?.n===n&&(me.draft.m||'chat')===mode&&les.ex[me.draft.i]?me.draft:null;
  let i=saved?saved.i:0,text=saved?saved.text:'',cur='',last='',tried=null,doubt='',isDown=false,t0=0,raf=0,run=0,commitT,yapT,U=12,X0=0;
- app.innerHTML=`<div class="class chat">${header(n,'Chat',st)}
+ app.innerHTML=`<div class="class chat${nato?' dialling':''}">${header(n,'Chat',st)}
  ${st.per>1?'<div class="dots" id="dots" role="img"></div>':''}
  <div class="asks"><div class="poppy" id="dog"><svg viewBox="6 34 192 178" aria-hidden="true">${DOG}</svg></div><p class="bubble" id="ask"></p></div>
  <div class="note${st.free?' card':''}" id="note"></div><div class="tape" id="tape" role="img"></div>
- <button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash, pause to finish a letter. The space bar works too.">${KEY}</button>
+ ${nato?phone(PAD):`<button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash, pause to finish a letter. The space bar works too.">${KEY}</button>`}
  <p class="say" id="say" role="status"></p>
- <div class="row foot">${rb('hear','play','Hear your message')}${rb('rub','rub','Rub out the last letter')}${st.space?rb('gap','space','Add a space'):''}<button class="go" id="send"></button></div>${CHART}</div>`;
+ <div class="row foot">${rb('hear','play','Hear your message')}${rb('rub','rub','Rub out the last letter')}${st.space?rb('gap','space','Add a space'):''}<button class="go" id="send"></button></div>${CHART(nato)}</div>`;
  const key=el('key'),tape=el('tape'),note=el('note'),chart=el('chart'),ex=()=>les.ex[i],say=t=>{el('say').textContent=t};
  learnWords();
- const HOW='Tap your answer. Pause to finish a letter.';
+ const HOW=nato?'Dial the first three letters of each word.':'Tap your answer. Pause to finish a letter.';
+ let buf='',digits=false;
  const span=p=>[...p].reduce((w,c)=>w+(c==='-'?3:1)+1,-1);
  const strip=()=>{
+  if(nato){printed(tape,[...text].map(c=>NATO[c]||'').filter(Boolean),buf);return}
   cancelAnimationFrame(raf);const w=tape.clientWidth,p=cur||last;U=Math.min(16,Math.floor((w-62)/21));X0=(w-19*U)/2;tape.style.setProperty('--u',U+'px');
   tape.innerHTML=`<span class="rule" style="left:${X0-U}px;width:${21*U+1.5}px"></span>`+[...p].map((c,j)=>`<i style="left:${X0+(j?span(p.slice(0,j))+1:0)*U}px;width:${(c==='-'?3:1)*U}px"></i>`).join('');
   tape.setAttribute('aria-label',p?[...p].map(c=>c==='.'?'dot':'dash').join(', '):'Blank paper strip');
@@ -384,27 +457,37 @@ function talk(n){
   strip();const f=document.createElement('i'),u=unit(),from=performance.now();f.style.left=X0+(cur?span(cur)+1:0)*U+'px';tape.append(f);
   const step=()=>{const k=Math.min(1,(performance.now()-from)/(u*2));f.style.width=U*(1+2*k)+'px';if(k<1)raf=requestAnimationFrame(step)};step();
  };
- const press=on=>{key.classList.toggle('down',on);tone(on)};
+ const press=on=>{key?.classList.toggle('down',on);tone(on)};
  const write=()=>{
   const from=ex().from||'',len=from.length+text.length;note.style.setProperty('--fs',(len<9?42:len<22?30:21)+'px');
   note.innerHTML=(st.free?`<span class="stamp">${LOGO}</span>`:'')+(from?`<span class="given">${from}${ex().join?'':' '}</span>`:'')+(doubt?text.replace(new RegExp('(?<![A-Z0-9])'+doubt+'(?![A-Z0-9])'),'<u>$&</u>'):text)+'<i class="caret"></i>';note.scrollTop=note.scrollHeight;
   el('send').textContent=text.trim()?'Send':'Skip';el('hear').disabled=el('rub').disabled=!text;
  };
- const change=t=>{text=t;tried=null;doubt='';me.draft=t?{n,i,text:t}:null;save();write()};
- const halt=()=>{run++;clearTimeout(commitT);cancelAnimationFrame(raf);isDown=false;press(false)};
+ const change=t=>{text=t;tried=null;doubt='';me.draft=t?{m:mode,n,i,text:t}:null;save();write();if(nato)strip()};
+ const halt=()=>{run++;clearTimeout(commitT);cancelAnimationFrame(raf);isDown=false;press(false);if(nato){mute();buf=''}};
  function begin(){
   cur=last='';tried=null;doubt='';el('ask').textContent=ex().q;
   if(st.per>1){el('dots').innerHTML=les.ex.map((_,j)=>`<b class="${j<i?'past':j===i?'on':''}"></b>`).join('');el('dots').setAttribute('aria-label',`Part ${i+1} of ${les.ex.length}`)}
   strip();write();
  }
+ /* NATO: three keys make a word, so there is nothing to wait for */
+ function dial(d){
+  wake();prime();blip();run++;mute();if(digits){buf='';land(d);return}
+  if(!PADS[d]){say('For a number, press 123 first.');return}
+  buf+=d;if(buf.length<3){strip();return}
+  const got=DIALLED[buf];buf='';if(got)land(got);else{strip();nudge(tape);say('No word starts like that. Try it again.')}
+ }
  function commit(){
+  if(nato){buf='';strip();return}
   clearTimeout(commitT);const code=cur,got=BACK[code];if(!code)return;cur='';
   if(!got){last='';strip();tape.classList.remove('shake');void tape.offsetWidth;tape.classList.add('shake');say('That isn’t a letter. Try it again.');return}
-  last=code;
+  last=code;land(got);
+ }
+ function land(got){
   if(st.max===1)change(got);
   else if(st.max&&text.length>=st.max){say(`That’s all ${st.max}. Rub one out to change it.`);return}
   else change(text+got);
-  say(`That was ${nm(got)}.`);
+  if(nato){say(`${NATO[got]}.`);if(!me.mute&&!voiceless())speak(got)}else say(`That was ${nm(got)}.`);
  }
  function down(){
   if(isDown)return;wake();run++;clearTimeout(commitT);last='';isDown=true;t0=performance.now();press(true);ink();
@@ -415,7 +498,8 @@ function talk(n){
   strip();commitT=setTimeout(commit,unit()*3);
  }
  async function play(){
-  commit();halt();const id=run,u=unit(),wait=ms=>new Promise(r=>setTimeout(r,ms));cur=last='';strip();
+  commit();halt();if(nato){if(!await speak(text.trim(),c=>say(NATO[c])))return;say(HOW);return}
+  const id=run,u=unit(),wait=ms=>new Promise(r=>setTimeout(r,ms));cur=last='';strip();
   for(const ch of text.trim()){
    if(ch===' '){await wait(u*4);if(id!==run)return;continue}
    cur='';for(const c of MORSE[ch]){press(true);cur+=c;strip();await wait(c==='.'?u:u*3);if(id!==run)return;press(false);await wait(u);if(id!==run)return}
@@ -453,31 +537,118 @@ function talk(n){
   if(++i<les.ex.length){
    begin();say(s?YAY[(n+i)%YAY.length]:HOW);
    if(s){const d=el('dog');clearTimeout(yapT);d.classList.add('down');yapT=setTimeout(()=>d.classList.remove('down'),180)}
-  }else{off();leave=()=>{};finished('chat',les,st.free&&s?`<div class="sent"><small>${a.q}</small><p>${s}</p><span class="stamp">${LOGO}</span></div>`:'')}
+  }else{off();leave=()=>{};finished(mode,les,st.free&&s?`<div class="sent"><small>${a.q}</small><p>${s}</p><span class="stamp">${LOGO}</span></div>`:'')}
  }
+ if(nato)padKeys(el('face'),{dial,rub:()=>{if(buf){buf='';strip()}else if(text)el('rub').click()},num:on=>{digits=on;buf='';strip();say(on?'Now dial numbers. Press 123 again for words.':HOW)}});
+ else{
  key.onpointerdown=e=>{if(e.button)return;e.preventDefault();try{key.setPointerCapture(e.pointerId)}catch{}down()};
  key.onpointerup=key.onpointercancel=key.onlostpointercapture=up;
  key.oncontextmenu=e=>e.preventDefault();
  key.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
- const kd=e=>{if(e.code==='Space'&&!e.metaKey&&!e.ctrlKey&&!chart.open){e.preventDefault();if(!e.repeat)down()}};
- const ku=e=>{if(e.code==='Space'&&!chart.open){e.preventDefault();up()}};
- const hide=()=>up(),size=()=>{if(!isDown)strip()};
+ }
+ const kd=e=>{if(nato){typedKeys(e,chart.open,{dial,rub:()=>el('rub').click()});return}
+  if(e.code==='Space'&&!e.metaKey&&!e.ctrlKey&&!chart.open){e.preventDefault();if(!e.repeat)down()}};
+ const ku=e=>{if(!nato&&e.code==='Space'&&!chart.open){e.preventDefault();up()}};
+ const hide=()=>up(),size=()=>{if(!isDown)strip();if(nato)fitPhone()};
  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',hide);addEventListener('resize',size);
  const off=()=>{commit();halt();clearTimeout(yapT);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',hide);removeEventListener('resize',size)};
  leave=off;
- el('hear').onclick=()=>{wake();play()};
+ el('hear').onclick=()=>{wake();prime();play()};if(nato)el('lift').onclick=()=>{if(text)el('hear').click()};
  el('rub').onclick=()=>{halt();cur=last='';strip();change(text.slice(0,-1));say(HOW)};
  if(st.space)el('gap').onclick=()=>{commit();if(text&&!text.endsWith(' '))change(text+' ')};
  el('send').onclick=send;
  el('help').onclick=()=>{halt();cur='';strip();chart.showModal()};
  el('shut').onclick=()=>chart.close();chart.onclick=e=>{if(e.target===chart)chart.close()};
- knobs();begin();say(HOW);
+ knobs(codeOf(mode));begin();say(HOW);if(nato)fitPhone();
+}
+
+/* things the phone screens share */
+const nudge=x=>{x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')};
+let blipT;const blip=()=>{tone(true);clearTimeout(blipT);blipT=setTimeout(()=>tone(false),45)};
+/* words print onto the strip, newest always in view; dots count the keys dialled so far */
+function printed(tape,words,buf='',hint=''){
+ tape.innerHTML=`<span class="words"><span>${words.map((w,i)=>`<b class="${i===words.length-1&&!buf&&!hint?'new':''}">${w}</b>`).join('')}${hint?`<b class="hint">${hint}</b>`:''}${buf?`<em>${'<i></i>'.repeat(buf.length)}</em>`:''}</span></span>`;
+ tape.setAttribute('aria-label',words.join(', ')||hint||'Blank paper strip');
+}
+function padKeys(face,{dial,rub,num}){
+ face.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.d)dial(b.dataset.d);else if('x'in b.dataset)rub();else if('num'in b.dataset){const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);face.firstElementChild.classList.toggle('nums',on);num(on)}};
+}
+const typedKeys=(e,off,{dial,rub})=>{if(off||e.metaKey||e.ctrlKey||e.altKey)return;if(/^\d$/.test(e.key)){e.preventDefault();dial(e.key)}else if(e.key==='Backspace'){e.preventDefault();rub()}};
+/* on short screens the handset goes, never the buttons */
+const fitPhone=()=>{const h=el('lift');if(!h)return;h.classList.remove('away');h.classList.toggle('away',h.clientHeight<66)};
+const QWERTY=nums=>`<div class="abc">${[...(nums?['1234567890']:[]),'QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].map((l,i,all)=>`<div>${[...l].map(c=>`<button data-l="${c}">${c}</button>`).join('')}${i===all.length-1?`<button data-x aria-label="Rub out">${svgI('rub')}</button>`:''}</div>`).join('')}</div>`;
+
+/* NATO classes. Say: pick or dial the word for each letter. Listen: hear the lot, then type it. */
+function ring(mode,n){
+ const les=lesson(mode,n),st=les.st,H=mode==='hear';
+ let i=0,pos=0,buf='',typed='',shown=false,locked=false,misses=0,moveT;
+ app.innerHTML=`<div class="class dialling">${header(n,H?'Listen':'Say',st)}
+ <div class="dots" id="dots" role="img"></div><p class="ask" id="ask" role="status"></p>${H?'':'<div class="rack" id="rack"></div>'}<div class="tape${H?' big':''}" id="tape" role="img"></div>
+ ${phone('')}<div class="row foot">${rb('hear','play','Hear it')}${rb('skip','skip','Skip')}</div></div>`;
+ const rack=el('rack'),tape=el('tape'),face=el('face'),ex=()=>les.ex[i],say=t=>{el('ask').textContent=t},solid=()=>ex().t.replace(/ /g,'');
+ const how=()=>{const e=ex(),c=e.t[pos];return H?'Listen, then type what it spells.':e.k==='meet'?`${e.t} is ${NATO[e.t]}. Say it out loud.`:e.k==='pick'?`Which word is ${e.t}?`:/\d/.test(c)?`Say ${NATO[c]}, then dial ${c}.`:'Say it, then dial its first three letters.'};
+ const strip=()=>{
+  if(!H){printed(tape,ex().k==='dial'?[...ex().t.slice(0,pos)].filter(c=>c!==' ').map(c=>NATO[c]):locked?[NATO[ex().t]]:[],buf,!locked&&(shown||ex().k==='meet')?NATO[ex().t[pos]]:'');return}
+  let k=0;tape.innerHTML=`<span class="slots" style="--k:${ex().t.length}">${[...ex().t].map(c=>c===' '?'<s></s>':`<b>${typed[k++]||''}</b>`).join('')}</span>`;tape.setAttribute('aria-label',typed?[...typed].join(' '):`${solid().length} blanks`);
+ };
+ function paint(){
+  const e=ex(),t=e.t;
+  el('dots').innerHTML=les.ex.map((_,j)=>`<b class="${j<i?'past':j===i?'on':''}"></b>`).join('');el('dots').setAttribute('aria-label',`Part ${i+1} of ${les.ex.length}`);
+  if(!H){const from=t.lastIndexOf(' ',Math.min(pos,t.length-1))+1,to=(t+' ').indexOf(' ',from),w=t.slice(from,to);shelf(rack,[...w].map((c,j)=>`<span class="cap ${from+j<pos?'ok':from+j===pos?'on':''}">${glyph(c)}</span>`).join(''),w.length)}
+  strip();
+ }
+ const hear=()=>{lift();return speak(ex().t,c=>{if(shown||voiceless())say(NATO[c])}).then(ok=>{if(ok&&!locked&&(shown||voiceless()))say(how())})};
+ const lift=()=>{const h=el('lift');h.classList.remove('rung');void h.offsetWidth;h.classList.add('rung')};
+ function begin(){
+  pos=0;buf='';typed='';shown=false;locked=false;misses=0;const e=ex();
+  face.innerHTML=e.k==='pick'?`${ROTARY}<div class="picks">${e.opts.map(w=>`<button data-w="${w}">${w}</button>`).join('')}</div>`:e.k==='meet'?`${ROTARY}<div class="picks one"><button data-w="${NATO[e.t]}">${NATO[e.t]}</button></div>`:e.k==='dial'?PAD:QWERTY(st.no>4);
+  const num=face.querySelector('[data-num]');if(num){num.disabled=true;num.textContent=''}
+  paint();say(how());fitPhone();if(H||e.k==='meet')hear();
+ }
+ function advance(){clearTimeout(moveT);mute();if(++i<les.ex.length)begin();else{off();leave=()=>{};finished(mode,les)}}
+ const later=ms=>{locked=true;clearTimeout(moveT);moveT=setTimeout(advance,ms)};
+ /* the word for the current letter is right */
+ function right(){
+  const t=ex().t,c=t[pos];pos++;if(t[pos]===' ')pos++;buf='';shown=false;if(!voiceless())speak(c);
+  if(pos>=t.length){locked=true;later(ex().k==='dial'?300:450);paint();say(`Yes, ${NATO[c]}.`)}else{paint();say(how())}
+ }
+ function pick(b){
+  if(locked)return;const w=b.dataset.w;
+  if(ex().k==='meet'){advance();return}
+  if(w===NATO[ex().t]){b.classList.add('yes');right()}else{b.disabled=true;nudge(b);say(`Not ${w}. Try again.`)}
+ }
+ function dial(d){
+  if(locked||ex().k!=='dial')return;blip();const c=ex().t[pos];
+  if(/\d/.test(c)){if(d===c)right();else{nudge(tape);say(`That was ${d}. The tile says ${c}.`)}return}
+  if(!PADS[d])return;buf+=d;if(buf.length<3){strip();return}
+  const got=DIALLED[buf];if(got===c){right();return}
+  buf='';shown=true;strip();nudge(tape);say(got?`That was ${NATO[got]}. Try ${c} again.`:`Not quite. ${c} is ${NATO[c]}.`);
+ }
+ function type(l){
+  if(locked||!H)return;blip();mute();typed+=l;strip();const want=solid();if(typed.length<want.length)return;
+  if(typed===want){say(`Yes, ${ex().t}.`);later(450);return}
+  const was=typed;typed='';misses++;nudge(tape);strip();if(misses>1)shown=true;say(`Not ${was}. Listen again.`);locked=true;moveT=setTimeout(()=>{locked=false;hear()},500);
+ }
+ const rub=()=>{if(locked)return;if(H)typed=typed.slice(0,-1);else buf=buf.slice(0,-1);strip()};
+ face.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;wake();prime();const x=b.dataset;if(x.w)pick(b);else if(x.d)dial(x.d);else if(x.l)type(x.l);else if('x'in x)rub()};
+ const kd=e=>{if(H&&/^[a-z0-9]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();type(e.key.toUpperCase());return}typedKeys(e,false,{dial,rub})};
+ const size=()=>{fitPhone();if(!locked)paint()},hide=()=>{if(document.hidden)mute()};
+ addEventListener('keydown',kd);addEventListener('resize',size);document.addEventListener('visibilitychange',hide);
+ const off=()=>{clearTimeout(moveT);mute();tone(false);removeEventListener('keydown',kd);removeEventListener('resize',size);document.removeEventListener('visibilitychange',hide)};
+ leave=off;
+ /* in Say, hearing the answer is the hint */
+ const hint=()=>{if(locked)return;wake();prime();shown=true;if(!H){if(ex().k!=='pick')strip();else say(`${ex().t} is ${NATO[ex().t]}.`);if(!voiceless())speak(ex().t[pos])}else hear()};
+ el('help').onclick=hint;el('hear').onclick=el('lift').onclick=()=>{if(locked)return;wake();prime();if(H||ex().k==='meet')hear();else hint()};
+ el('skip').onclick=()=>advance();
+ knobs('nato');begin();
+ document.fonts.ready.then(()=>{if(app.contains(tape)&&!locked)size()});
 }
 
 function route(){
  leave();leave=()=>{};
- const h=location.hash.slice(1),m=/^(send|listen|chat)-(\d+)$/.exec(h);
- if(m&&+m[2]>=1&&+m[2]<=total(m[1])){if(me.pane!==m[1]){me.pane=m[1];save()}if(m[1]==='chat')talk(+m[2]);else klass(m[1],+m[2])}else if(h==='morse')classes();else languages();
+ const h=location.hash.slice(1),m=/^(send|listen|chat|say|hear|call)-(\d+)$/.exec(h);
+ if(m&&+m[2]>=1&&+m[2]<=total(m[1])){const code=codeOf(m[1]),slot=code==='nato'?'npane':'pane';if(me[slot]!==m[1]){me[slot]=m[1];save()}(m[1]==='chat'||m[1]==='call'?talk:code==='nato'?ring:klass)(m[1],+m[2])}else if(PANES[h])classes(h);else languages();
  scrollTo(0,0);
 }
 addEventListener('hashchange',()=>{shut();route()});
