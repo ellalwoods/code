@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poppycock logos</title>
+<meta name="claude:search" content="Six logo directions for Poppycock, an app for learning codes. Each colourful band shows a large drawn mark, a wordmark in its own typeface, and the mark at app-icon sizes: a poppy shaped like the letter p, a rooster, a greyhound, a poppy from above, a speech bubble in Morse and a patchwork letter. Also: brand options, logo board.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=DynaPuff:wght@500..700&family=Familjen+Grotesk:wght@400..700&family=Gabarito:wght@400..800&family=Instrument+Serif&family=Sometype+Mono:wght@400..700&display=swap">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff5f8;color:#a8134c;font:500 17px/1.45 Gabarito,Arial,sans-serif;font-synthesis:none;overflow-x:clip}
+h1,h2,p{margin:0}
+header{padding:34px max(6vw,20px) 26px}h1{font-size:34px;line-height:1.05}header p{margin-top:8px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+section{padding:36px max(24px,2vw) 32px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;background:var(--bg)}
+section>svg{width:min(210px,60vw);height:auto}
+.w{font-size:clamp(44px,12vw,58px);line-height:1.05;letter-spacing:-.01em}
+.w .o{display:inline-block;width:.6em;height:.6em;margin:0 .02em;vertical-align:-.02em}
+section p{max-width:30em}
+.s{display:flex;align-items:end;gap:16px;margin-top:auto;padding-top:8px}
+.s svg{background:var(--ic);border-radius:23%}
+svg{display:block}
+</style>
+</head>
+<body>
+<header><h1>Poppycock logos</h1><p>Six directions. Each has its own lettering, and the small squares show it as an app icon.</p></header>
+<main id="m"></main>
+<script>
+{
+const P='#f0432a',P2='#ff6a45',Y='#ffd94d',K='#a8134c',S='#a9d8f7',H='#ff6fa8',W='#fff';
+const flower=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><g fill="${P}"><circle cx="-27" r="31"/><circle cx="27" r="31"/></g><g fill="${P2}"><circle cy="-27" r="31"/><circle cy="27" r="31"/></g><circle r="17" fill="${Y}"/><circle r="6" fill="${K}"/></g>`;
+const top=[...Array(8)].map((_,i)=>`<g transform="rotate(${i*45})">${i%2?`<circle cy="-35" r="5"/>`:`<rect x="-4.500" y="-47" width="9" height="22" rx="4.500"/>`}</g>`).join('');
+const patch=(x,y,a,b,c)=>{const s=36,q=[`M${x} ${y}h${s}a${s} ${s} 0 0 1 -${s} ${s}z`,`M${x+s} ${y}v${s}a${s} ${s} 0 0 1 -${s} -${s}z`,`M${x+s} ${y+s}h-${s}a${s} ${s} 0 0 1 ${s} -${s}z`,`M${x} ${y+s}v-${s}a${s} ${s} 0 0 1 ${s} ${s}z`][c];return`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${a}"/><path d="${q}" fill="${b}"/>`};
+const L=[
+ ['#ffe9a0',W,'Gabarito',800,'Poppycock','The p is a poppy','The stem is a dash and the flower makes the bowl of the letter. It works as a p and as a picture. My pick.',
+  `<rect x="40" y="52" width="28" height="122" rx="14" fill="#6fae5c"/>${flower(108,82,1)}`],
+ [S,Y,'DynaPuff',700,'Poppycock','The cock','A rooster with three dots for a comb and a dash for a wattle. The silliest one.',
+  `<g fill="${P}"><circle cx="80" cy="62" r="17"/><circle cx="106" cy="49" r="19"/><circle cx="132" cy="62" r="16"/></g><path d="M40 190C44 128 58 70 104 70 138 70 150 96 146 124 142 152 150 172 154 190z" fill="${W}"/><path d="M144 98l36 14-37 14z" fill="#ffb02e"/><rect x="132" y="126" width="17" height="38" rx="8.500" fill="${P}"/><circle cx="118" cy="102" r="8" fill="${K}"/><path d="M62 186q-2-30 20-44M84 188q-4-20 12-32" fill="none" stroke="#ffb8d2" stroke-width="8" stroke-linecap="round"/>`],
+ ['#ffb8d2',S,'Caprasimo',400,'Poppycock','Poppy herself','A greyhound with a poppy on the collar. The most personal of the six.',
+  `<g transform="translate(-14 8) scale(.9)"><path d="M36 210C40 160 52 128 62 100C66 72 84 52 110 50C128 50 140 60 152 70L212 92C224 97 226 108 216 113C196 120 170 120 146 120C130 124 122 138 120 158C119 178 124 194 130 210Z" fill="${W}"/><path d="M96 58C76 50 52 56 38 78C58 74 72 84 92 84C104 80 106 66 96 58Z" fill="${H}"/><path d="M41 170C70 184 98 184 121 172L124 191C98 203 66 202 38 190Z" fill="${Y}"/><circle cx="133" cy="80" r="5.500" fill="${K}"/><path d="M212 92C224 97 225 104 220 108C212 108 206 100 212 92Z" fill="${K}"/><path d="M162 110q24 1 46-3" stroke="${H}" stroke-width="3.500" fill="none" stroke-linecap="round"/>${flower(88,186,.36)}</g>`],
+ ['#d3ebfb','#ffb8d2','Instrument Serif',400,'P*ppyc*ck','Poppies for the o’s','The two o’s bloom in the wordmark, and the flower’s centre is a ring of dots and dashes.',
+  `<g fill="${P}"><circle cx="62" cy="100" r="46"/><circle cx="138" cy="100" r="46"/></g><g fill="${P2}"><circle cx="100" cy="62" r="46"/><circle cx="100" cy="138" r="46"/></g><g transform="translate(100 100)" fill="${Y}">${top}<circle r="14"/></g>`],
+ ['#ff9f7f',P2,'Sometype Mono',700,'poppycock','Talking nonsense','A speech bubble full of gibberish, until you can read it: dot, dash, dash, dot is P.',
+  `<path d="M44 40h112q22 0 22 22v58q0 22-22 22H96l-34 32v-32H44q-22 0-22-22V62q0-22 22-22z" fill="${W}"/><g fill="${P}"><circle cx="50" cy="91" r="10"/><circle cx="150" cy="91" r="10"/></g><g fill="${H}"><rect x="67" y="81" width="29" height="20" rx="10"/><rect x="104" y="81" width="29" height="20" rx="10"/></g>`],
+ ['#fff5f8','#fff','Familjen Grotesk',700,'Poppycock','The quilt','A patchwork P, cut from the same cloth as the finished classes.',
+  patch(46,10,Y,'#ffe88f',1)+patch(82,10,H,'#ffb3cf',0)+`<path d="M118 10a36 36 0 0 1 36 36h-36z" fill="${P2}"/>`+patch(46,46,S,'#d3ebfb',2)+patch(118,46,Y,'#ffe88f',3)+patch(46,82,P2,'#ffb08f',3)+patch(82,82,'#cfe3ae','#e4f0cf',1)+`<path d="M118 82h36a36 36 0 0 1-36 36z" fill="${S}"/>`+patch(46,118,H,'#ffb3cf',2)+patch(46,154,'#d9ccf7','#ece5fc',0)]
+];
+const sv=(a,w)=>`<svg viewBox="0 0 200 200" ${w?`width="${w}" height="${w}"`:''} aria-hidden="true">${a}</svg>`;
+const o=`<span class="o"><svg viewBox="40 22 120 120" aria-hidden="true">${flower(100,82,1)}</svg></span>`;
+document.getElementById('m').innerHTML=L.map(([bg,ic,f,wt,w,t,d,a])=>`<section style="--bg:${bg};--ic:${ic}">${sv(a)}<div class="w" role="img" aria-label="Poppycock" style="font-family:'${f}',Arial,sans-serif;font-weight:${wt}">${w.replaceAll('*',o)}</div><h2 style="font-size:20px">${t}</h2><p>${d}</p><div class="s">${sv(a,84)}${sv(a,48)}${sv(a,28)}</div></section>`).join('');
+}
+</script>
+</body>
+</html>

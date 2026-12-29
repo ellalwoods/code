@@ -2,22 +2,22 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Learn codes mockup</title>
-<meta name="claude:search" content="A working app mockup for learning codes such as Morse in order, one short class at a time. Pick a code from a grid of illustrated tiles, choose one of 1000 numbered classes that become a patchwork of colour when finished, then hold a cobalt telegraph key that beeps and draws ink on a paper strip. Pink, oxblood and butter yellow with thick poster outlines. Also: Morse code trainer, telegraph key simulator.">
+<title>Poppycock mockup</title>
+<meta name="claude:search" content="A working mockup of Poppycock, an app for learning codes such as Morse in order, one short class at a time. Pick a code from illustrated tiles, choose one of 1000 numbered classes that build a patchwork quilt as they are finished, then hold a sky-blue telegraph key that beeps and draws ink on paper. Light pink, poppy and butter yellow, with a font switcher. Also: Morse code trainer, telegraph key simulator.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400..600&family=Fraunces:opsz,wght,SOFT@9..144,400..700,100&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=DynaPuff:wght@500..700&family=Familjen+Grotesk:wght@400..700&family=Figtree:wght@400..700&family=Gabarito:wght@400..800&family=Instrument+Serif&family=Sometype+Mono:wght@400..700&display=swap">
 <style>
-:root{color-scheme:light;--pink:#ff9cc2;--ink:#4f0c20;--pale:#fff0f5;--gold:#ffd94d;--yellow:#ffd94d;--shade:#e0a91f;--blue:#1d4ed8;--red:#8f1734}
+:root{color-scheme:light;--fd:Gabarito,Arial,sans-serif;--fb:Gabarito,Arial,sans-serif;--pink:#ffb8d2;--ink:#a8134c;--drop:#f57fab;--pale:#fff5f8;--gold:#ffd94d;--yellow:#ffd94d;--shade:#f0b429;--poppy:#f0432a;--sky:#a9d8f7}
 *{box-sizing:border-box;min-width:0}
 html,body,#app{height:100%}
-body{margin:0;background-color:var(--pink);color:var(--ink);font:500 18px/1.35 Fraunces,"Cooper Light",Georgia,serif;font-variation-settings:"SOFT" 100;overflow-x:clip;-webkit-text-size-adjust:100%;
-background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='132'%3E%3Cg stroke='%234f0c20' stroke-opacity='.055' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M10 22h14M44 22h0M60 22h0M80 22h14M130 22h0M146 22h0M162 22h14M210 22h14M246 22h0'/%3E%3Cpath d='M30 66h0M46 66h14M84 66h14M122 66h0M170 66h14M206 66h0M222 66h0M242 66h14'/%3E%3Cpath d='M6 110h0M26 110h14M66 110h0M82 110h0M98 110h0M140 110h14M176 110h14M222 110h0M244 110h14'/%3E%3C/g%3E%3Cg fill='%234f0c20' fill-opacity='.1'%3E%3Ccircle cx='70' cy='44' r='1'/%3E%3Ccircle cx='190' cy='40' r='1.200'/%3E%3Ccircle cx='110' cy='88' r='1'/%3E%3Ccircle cx='262' cy='90' r='1.300'/%3E%3Ccircle cx='20' cy='82' r='1'/%3E%3C/g%3E%3C/svg%3E")}
-h1,h2,p{margin:0}h1,h2{font-weight:600;line-height:1.1}
-button{font:inherit;font-variation-settings:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+body{margin:0;background-color:var(--pink);color:var(--ink);font:500 18px/1.35 var(--fb);font-synthesis:none;overflow-x:clip;-webkit-text-size-adjust:100%;
+background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='132'%3E%3Cg stroke='%23a8134c' stroke-opacity='.055' stroke-width='5' stroke-linecap='round'%3E%3Cpath d='M10 22h14M44 22h0M60 22h0M80 22h14M130 22h0M146 22h0M162 22h14M210 22h14M246 22h0'/%3E%3Cpath d='M30 66h0M46 66h14M84 66h14M122 66h0M170 66h14M206 66h0M222 66h0M242 66h14'/%3E%3Cpath d='M6 110h0M26 110h14M66 110h0M82 110h0M98 110h0M140 110h14M176 110h14M222 110h0M244 110h14'/%3E%3C/g%3E%3Cg fill='%23a8134c' fill-opacity='.1'%3E%3Ccircle cx='70' cy='44' r='1'/%3E%3Ccircle cx='190' cy='40' r='1.200'/%3E%3Ccircle cx='110' cy='88' r='1'/%3E%3Ccircle cx='262' cy='90' r='1.300'/%3E%3Ccircle cx='20' cy='82' r='1'/%3E%3C/g%3E%3C/svg%3E")}
+h1,h2,p{margin:0}h1,h2{font-family:var(--fd);font-weight:700;line-height:1.1}.n,.cap,.badge,.go{font-family:var(--fd)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--poppy);outline-offset:3px}
 svg{display:block}
-.rb{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
-.rb:active{transform:translate(1px,2px);box-shadow:1px 1px 0 var(--ink)}
+.rb{width:50px;height:50px;flex:none;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--drop)}
+.rb:active{transform:translate(1px,2px);box-shadow:1px 1px 0 var(--drop)}
 .rb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
 /* sheets: languages and classes */
@@ -29,30 +29,26 @@ svg{display:block}
 .langs ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(max(92px,min(28%,150px)),1fr));gap:26px 18px}
 .langs li,.langs li button{text-align:center;width:100%;font-size:17px;font-weight:600;line-height:1.2}
 .langs svg{width:100%;max-width:130px;margin:0 auto 8px}
-.langs small{display:block;font:500 14px/1.4 Archivo,Arial,sans-serif;color:#7d4355}
+.langs small{display:block;font:500 14px/1.4 var(--fb);color:#96345a}
 .langs button:active svg{transform:translateY(3px)}
 .classes{background:var(--pale)}
 .classes h2{font-size:33px}
-.classes>p{font:500 16px/1.4 Archivo,Arial,sans-serif;color:#7d4355;margin:8px 0 16px}
+.classes>p{font:500 16px/1.4 var(--fb);color:#96345a;margin:8px 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(46px,min(13%,64px)),1fr));gap:16px}
 .n{aspect-ratio:1;border-radius:27%;display:grid;place-items:center;background:#ffdce8;border:2px solid #e7a9bf;font-size:19px;font-weight:700;width:100%}
-.n.cur{background:#fff;border-color:var(--ink);outline:4px solid var(--blue);outline-offset:1px}
+.n.cur{background:#fff;border-color:var(--ink);outline:4px solid var(--poppy);outline-offset:1px}
 .row .n{background:#fff;border-color:var(--ink)}
 
-/* four ways a finished class can look */
-.gem{border-color:var(--ink);box-shadow:2px 3px 0 var(--ink)}
-.quilt .gem{background:conic-gradient(var(--b) 0 0),var(--a);background:radial-gradient(circle at var(--at),var(--b) 0 68%,var(--a) 69%);color:var(--t)}
-.stamp .gem{border-color:#e7a9bf;box-shadow:none;background:#fff;color:var(--blue);position:relative;overflow:hidden}
-.stamp .gem::before{content:"";position:absolute;inset:7%;border:2px solid var(--blue);border-radius:50%;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px var(--blue)}
-.stamp .gem{transform:rotate(var(--r))}
-.punch .gem{background:radial-gradient(circle at 80% 20%,var(--pale) 0 10%,var(--ink) 11% 15%,transparent 16%),var(--yellow);color:var(--ink);place-items:end start;padding:0 0 6% 14%}
-.press .gem{background:var(--ink);color:var(--pink);box-shadow:none}
-.try{border:2px dashed var(--ink);border-radius:18px;padding:14px;margin:0 0 22px;font:500 15px/1.4 Archivo,Arial,sans-serif}
-.try div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+/* finished classes build a quilt */
+.gem{border-color:var(--ink);box-shadow:2px 3px 0 var(--drop);background:radial-gradient(circle at var(--at),var(--b) 0 68%,var(--a) 69%);color:var(--t)}
+.try{border:2px dashed var(--ink);border-radius:18px;padding:14px;margin:0 0 22px;font:500 15px/1.4 var(--fb)}
+.try div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
 .try .t{text-align:center;padding:10px 4px 6px;border-radius:12px;border:2px solid transparent}
-.try .t[aria-pressed=true]{border-color:var(--blue);background:#fff}
-.try .n{width:46px;margin:0 auto 9px;font:700 17px Fraunces,Georgia,serif}
-.try label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.try input{width:22px;height:22px;accent-color:var(--blue)}
+.try .t[aria-pressed=true]{border-color:var(--poppy);background:#fff}
+.try .t b{display:block;font-size:31px;line-height:1.15;font-weight:700}.try .t{line-height:1.2}
+.brand{display:flex;align-items:center;gap:8px;font-family:var(--fd)}.brand svg{width:38px;height:44px}.langs h2{font-size:26px;margin:0 0 20px}.langs .try{margin:38px 0 0}
+.row .brand{font-size:clamp(17px,5.1vw,23px);font-weight:700;gap:5px;flex:none}.row .brand svg{flex:none;width:24px;height:28px}.row:first-child{gap:9px}
+.try label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.try input{width:22px;height:22px;accent-color:var(--poppy)}
 
 /* class */
 .class{height:100%;min-height:600px;max-width:520px;margin:auto;padding:14px 18px 18px;display:flex;flex-direction:column}
@@ -62,28 +58,28 @@ svg{display:block}
 .badge{position:relative;width:56px;height:56px;margin:-3px;display:grid;place-items:center;color:var(--ink);font-size:15px;font-weight:700;flex:none}
 .badge svg{position:absolute;inset:0;z-index:0}.badge span{position:relative}
 .dots{display:flex;justify-content:center;gap:12px;margin:14px 0 0;height:16px;align-items:center;flex:none}
-.dots b{width:11px;height:11px;border-radius:50%;background:#c9607f}
+.dots b{width:11px;height:11px;border-radius:50%;background:#ef8fb2}
 .dots .past{background:var(--ink)}.dots .on{width:15px;height:15px;background:var(--yellow);border:2px solid var(--ink)}
 .ask{text-align:center;font-size:18px;margin:12px 0 0;flex:none;overflow-wrap:break-word}
 .ask b{background:var(--yellow);border-radius:5px;padding:0 5px;font-weight:600}
 .rack{flex:1.1 1 104px;display:flex;flex-direction:column;justify-content:center;padding:10px 0 12px}
 .caps{--c:96px;display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--c)*.14);padding:0 calc(var(--c)*.12);margin:auto auto 0;max-width:100%}
-.cap{width:var(--c);height:var(--c);flex:0 1 auto;border-radius:calc(var(--c)*.15);background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:inset 0 calc(var(--c)*-.05) 0 #f3bfd0,3px 1px 0 var(--ink);display:grid;place-items:center;font-size:calc(var(--c)*.5);font-weight:600;line-height:1}
+.cap{width:var(--c);height:var(--c);flex:0 1 auto;border-radius:calc(var(--c)*.15);background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:inset 0 calc(var(--c)*-.05) 0 #f3bfd0,3px 1px 0 var(--drop);display:grid;place-items:center;font-size:calc(var(--c)*.5);font-weight:600;line-height:1}
 .cap.on{background:var(--yellow);box-shadow:inset 0 calc(var(--c)*-.09) 0 var(--shade),0 0 0 4px var(--pale);position:relative;transform:translateY(-6px)}
-.cap.ok{color:#fff;background:var(--blue);box-shadow:inset 0 calc(var(--c)*-.05) 0 #12349b,3px 1px 0 var(--ink)}
+.cap.ok{background:var(--sky);box-shadow:inset 0 calc(var(--c)*-.05) 0 #7fbce3,3px 1px 0 var(--drop)}
 .cap.no{opacity:.4}
-button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--blue)}
-.shelf{height:14px;flex:none;border:2.5px solid var(--ink);border-radius:7px;background:linear-gradient(var(--gold) 55%,var(--shade) 55% 75%,var(--gold) 75%);box-shadow:3px 4px 0 var(--ink);margin:0 auto auto;max-width:100%}
+button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
+.shelf{height:14px;flex:none;border:2.5px solid var(--ink);border-radius:7px;background:linear-gradient(var(--gold) 55%,var(--shade) 55% 75%,var(--gold) 75%);box-shadow:3px 4px 0 var(--drop);margin:0 auto auto;max-width:100%}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:auto 0;width:100%}
 .opts .cap{--c:62px;width:100%;height:auto;min-height:62px;padding:8px 8px 11px;font-size:20px;line-height:1.1}
 .opts.long .cap{font-size:16px;min-height:52px}
-.tape{position:relative;flex:none;height:76px;margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(#fffdf8 88%,#f3d5de 88%);border:solid var(--ink);border-width:3px 0;box-shadow:0 6px 0 var(--ink)}
+.tape{position:relative;flex:none;height:76px;margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(#fffdf8 88%,#f3d5de 88%);border:solid var(--ink);border-width:3px 0;box-shadow:0 6px 0 var(--drop)}
 .tape::before,.tape::after{content:"";position:absolute;top:-10px;bottom:-10px;width:26px;border:3px solid var(--ink);border-radius:6px;background:radial-gradient(circle at 50% 17px,var(--ink) 0 2px,var(--shade) 2px 4px,var(--ink) 4px 6px,transparent 6.500px),radial-gradient(circle at 50% calc(100% - 17px),var(--ink) 0 2px,var(--shade) 2px 4px,var(--ink) 4px 6px,transparent 6.500px),var(--gold)}
 .tape::before{left:0}.tape::after{right:0}
 .tape{justify-content:flex-start;padding:0 28px 0 38px;gap:6px}.tape.mid{justify-content:center}
-.tape b{flex:none;height:23px;min-width:23px;border-radius:12px;border:3px solid var(--blue);display:flex;align-items:center}
+.tape b{flex:none;height:23px;min-width:23px;border-radius:12px;border:3px solid var(--poppy);display:flex;align-items:center}
 .tape .d{min-width:46px}.tape .free{border:0;min-width:0}
-.tape i{display:block;flex:none;border-radius:12px;background:var(--blue)}
+.tape i{display:block;flex:none;border-radius:12px;background:var(--poppy)}
 .key{flex:2 1 170px;min-height:150px;max-height:330px;display:block;width:100%;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .key svg{width:100%;height:100%;pointer-events:none}
 .arm{transition:transform .05s}.down .arm{transform:translateY(7px)}
@@ -93,9 +89,9 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--blue)}
 .shake{animation:s .3s}@keyframes s{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
 
 .done{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:20px;padding:24px}
-.done .n{width:132px;height:132px;font-size:46px;margin-bottom:12px;box-shadow:5px 7px 0 var(--ink);border-width:4px}
+.done .n{width:132px;height:132px;font-size:46px;margin-bottom:12px;box-shadow:5px 7px 0 var(--drop);border-width:4px}
 .done h1{font-size:36px}
-.go{min-height:58px;padding:10px 30px 16px;border-radius:16px;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);box-shadow:inset 0 -7px 0 var(--shade),3px 4px 0 var(--ink);font-size:20px;font-weight:600}
+.go{min-height:58px;padding:10px 30px 16px;border-radius:16px;background:var(--yellow);color:var(--ink);border:3px solid var(--ink);box-shadow:inset 0 -7px 0 var(--shade),3px 4px 0 var(--drop);font-size:20px;font-weight:600}
 .link{min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:599px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 13px}.grid .n{font-size:17px}.grid .n:last-child{font-size:14px}}
 @media(min-width:600px){.langs ul{gap:34px 26px}.langs li,.langs li button{font-size:19px}}
@@ -166,7 +162,7 @@ function lesson(n){
 
 /* ---------- saved state ---------- */
 const SAVE='learn-codes-v1';
-let me={done:[],speed:0,mute:false,look:'quilt'};
+let me={done:[],speed:0,mute:false,font:0};
 try{me={...me,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(me))}catch{}};
 const next=()=>{const d=new Set(me.done);let n=1;while(n<TOTAL&&d.has(n))n++;return n};
@@ -188,28 +184,31 @@ function wake(){
 const tone=on=>{if(ac)gain.gain.setTargetAtTime(on&&!me.mute?.28:0,ac.currentTime,.004)};
 
 /* ---------- drawings ---------- */
-const O='#4f0c20',G='#ffd94d',G2='#e0a91f',R='#c9372b',CR='#fff0f5',BL='#1d4ed8',BD='#12349b';
+const O='#a8134c',G='#ffd94d',G2='#f0b429',R='#f0432a',CR='#fff5f8',BL='#a9d8f7',BD='#7fbce3';
+const flower=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><g fill="#f0432a"><circle cx="-27" r="31"/><circle cx="27" r="31"/></g><g fill="#ff6a45"><circle cy="-27" r="31"/><circle cy="27" r="31"/></g><circle r="17" fill="#ffd94d"/><circle r="6" fill="#a8134c"/></g>`;
+const LOGO=`<svg viewBox="28 18 144 164" aria-hidden="true"><rect x="40" y="58" width="28" height="118" rx="14" fill="#6fae5c"/>${flower(108,82,1)}</svg>`;
+
 const KEY=`<svg viewBox="0 0 420 236" aria-hidden="true" stroke="${O}" stroke-width="3" stroke-linejoin="round">
-<path d="M384 34L411 204L404 225H30L24 206z" fill="${O}" stroke="none"/><path d="M40 28H380L404 198H16z" fill="${BL}"/><path d="M16 198H404L397 217H23z" fill="${BD}"/><path d="M53 38H367L387 188H33z" fill="none" stroke="${G}" stroke-width="2"/>
+<path d="M384 34L411 204L404 225H30L24 206z" fill="#f57fab" stroke="none"/><path d="M40 28H380L404 198H16z" fill="${BL}"/><path d="M16 198H404L397 217H23z" fill="${BD}"/><path d="M53 38H367L387 188H33z" fill="none" stroke="#fff" stroke-width="2"/>
 ${[[66,46],[354,46],[350,150]].map(([x,y])=>`<path d="M${x-12} ${y}l2 14q10 8 20 0l2-14z" fill="${G2}"/><ellipse cx="${x}" cy="${y}" rx="12" ry="9" fill="${G}"/>`).join('')}
 <g class="ring" fill="none" stroke="#fff" stroke-opacity=".55"><ellipse cx="210" cy="132" rx="76" ry="62"/><ellipse cx="210" cy="132" rx="87" ry="70" stroke-width="1.500" stroke-opacity=".25"/></g>
-<ellipse cx="222" cy="158" rx="50" ry="40" fill="#000" opacity=".22" stroke="none"/>
+<ellipse cx="222" cy="158" rx="50" ry="40" fill="#a8134c" opacity=".2" stroke="none"/>
 <path d="M166 22h88v7h-88z" fill="${G}"/><path d="M171 28h16v29h-13zM233 28h16l-3 29h-13z" fill="${G2}"/><path d="M172 13h15v15h-16zM233 13h15l1 15h-16z" fill="${G}"/>
-<g class="arm"><path d="M200 13h20l1 84h-22z" fill="${G}"/><path d="M162 130v13a48 40 0 0 0 96 0v-13z" fill="#2b0410"/><ellipse cx="210" cy="130" rx="48" ry="40" fill="${G}"/><ellipse cx="210" cy="130" rx="38.500" ry="31" fill="#4f0c20"/><path d="M185 121q8-14 32-12" fill="none" stroke="#c9607f" stroke-linecap="round"/></g></svg>`;
-const icon=(face,side,art)=>`<svg viewBox="0 0 120 126" aria-hidden="true" stroke="#4f0c20" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="12" width="110" height="112" rx="26" fill="#f6bccf" stroke="none"/><rect x="3" y="12" width="112" height="108" rx="26" fill="${side}"/><rect x="3" y="3" width="112" height="107" rx="26" fill="${face}"/>${art}</svg>`;
-const txt=(x,y,s,c,t)=>`<text x="${x}" y="${y}" font-family="Fraunces,Georgia,serif" font-weight="700" font-size="${s}" text-anchor="middle" fill="${c}" stroke="none">${t}</text>`;
-const card=(x,y,w,f,l)=>`<rect x="${x}" y="${y+4}" width="${w}" height="${w}" rx="6" fill="#4f0c20"/><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="6" fill="${f}"/>${txt(x+w/2,y+w*.75,w*.72,'#4f0c20',l)}`;
+<g class="arm"><path d="M200 13h20l1 84h-22z" fill="${G}"/><path d="M162 130v13a48 40 0 0 0 96 0v-13z" fill="#c42f1a"/><ellipse cx="210" cy="130" rx="48" ry="40" fill="${G}"/><ellipse cx="210" cy="130" rx="38.500" ry="31" fill="#ff6a45"/><path d="M185 121q8-14 32-12" fill="none" stroke="#ffc3b3" stroke-linecap="round"/></g></svg>`;
+const icon=(face,side,art)=>`<svg viewBox="0 0 120 126" aria-hidden="true" stroke="#a8134c" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"><rect x="8" y="12" width="110" height="112" rx="26" fill="#ffd3e2" stroke="none"/><rect x="3" y="12" width="112" height="108" rx="26" fill="${side}"/><rect x="3" y="3" width="112" height="107" rx="26" fill="${face}"/>${art}</svg>`;
+const txt=(x,y,s,c,t)=>`<text x="${x}" y="${y}" style="font-family:var(--fd)" font-weight="700" font-size="${s}" text-anchor="middle" fill="${c}" stroke="none">${t}</text>`;
+const card=(x,y,w,f,l)=>`<rect x="${x}" y="${y+4}" width="${w}" height="${w}" rx="6" fill="#a8134c"/><rect x="${x}" y="${y}" width="${w}" height="${w}" rx="6" fill="${f}"/>${txt(x+w/2,y+w*.75,w*.72,'#a8134c',l)}`;
 const flag=s=>`<g transform="translate(59 0) scale(${s} 1)"><path d="M10 66L33 38" stroke-width="8"/><path d="M30 42l10-13" stroke="#a87c1f" stroke-width="4"/><path d="M40 29L24 15 9 33l16 14z" fill="#f2b63b"/><path d="M40 29L24 15v31l1 1z" fill="${R}"/></g>`;
 const LANGS=[
- ['Morse Code','#ff9cc2','#d9608f',`<rect x="17" y="17" width="84" height="25" rx="4" fill="${CR}"/><g fill="${BL}" stroke="none"><circle cx="34" cy="29.500" r="6"/><rect x="46" y="23.500" width="38" height="12" rx="6"/></g><path d="M28 52h62l11 42H17z" fill="${BL}"/><path d="M17 94h84v6H17z" fill="${BD}"/><path d="M54 46h10v22H54z" fill="${G}"/><path d="M42 74v5a17 13 0 0 0 34 0v-5z" fill="#2b0410"/><ellipse cx="59" cy="74" rx="17" ry="13" fill="${G}"/><ellipse cx="59" cy="74" rx="12" ry="8.500" fill="#4f0c20"/>`],
- ['NATO Alphabet','#2c5596','#1d3c70',card(15,54,36,CR,'A')+card(41,20,36,'#f2b63b','B')+card(67,54,36,CR,'C')],
- ['Semaphore','#d6e4ea','#a5bcc8',`${flag(1)}${flag(-1)}<path d="M44 104V72q0-12 15-12t15 12v32z" fill="#2c5596"/><path d="M51 61l8 11 8-11z" fill="#fff"/><circle cx="59" cy="48" r="12" fill="#b87448"/><path d="M46 44q1-14 13-14t13 14z" fill="#fff"/>`],
- ['Braille','#eadfc8','#c9b995',[0,1,2,3,4,5].map(i=>{const x=42+(i%2)*34,y=28+(i>>1)*29,on=[1,0,1,1,1,0][i];return on?`<circle cx="${x}" cy="${y+3}" r="11" fill="#4f0c20"/><circle cx="${x}" cy="${y}" r="11" fill="#e8663d"/><path d="M${x-5} ${y-3}q3-4 7-3" fill="none" stroke="#fbc3a8"/>`:`<circle cx="${x}" cy="${y}" r="8" fill="#d8caad" stroke="#a89a7c"/>`}).join('')],
- ['Signal Flags','#4fa39b','#2f7770',`<path d="M24 12v92" stroke-width="4"/><path d="M24 17h66v24H24z" fill="#fff"/><path d="M57 17h33L78 29l12 12H57z" fill="#2c5596"/><path d="M24 47h66v24H24z" fill="#f2b63b"/><path d="M57 47h33v24H57z" fill="#1b1922"/><path d="M24 77h66v24H24z" fill="${R}"/><path d="M42 77h30v24H42z" fill="#fff"/>`],
- ['Tap Code','#5b2b2b','#3c1a1a',`<rect x="19" y="17" width="80" height="80" rx="7" fill="${CR}"/>${[...Array(25)].map((_,i)=>{const x=31+i%5*14,y=29+(i/5|0)*14,row=(i/5|0)===2&&i%5<4,col=i%5===3&&(i/5|0)<3;return`<circle cx="${x}" cy="${y}" r="${i===13?6.5:3.5}" fill="${i===13?R:row||col?'#f2b63b':'#bdb19a'}" stroke-width="${i===13?2.5:0}"/>`}).join('')}`],
- ['Pigpen Cipher','#f2b63b','#c78d10',`<rect x="17" y="17" width="84" height="80" rx="7" fill="#fffaf0"/><g fill="none" stroke="#2c5596" stroke-width="5"><path d="M29 27v24h22M66 27h24v24H66zM29 64h22v23M69 87l10-22 11 22"/></g><g fill="${R}" stroke="none"><circle cx="41" cy="38" r="4.500"/><circle cx="78" cy="39" r="4.500"/><circle cx="38" cy="76" r="4.500"/></g>`],
- ['Runes','#40584c','#293b32',`<path d="M33 98q-9-50 6-74 21-15 42 2 13 24 4 72z" fill="#b9b6a8"/><path d="M85 98q9-48-4-72l-9-6q10 30 4 78z" fill="#8f8c7f" stroke="none"/><path d="M33 98q-9-50 6-74 21-15 42 2 13 24 4 72z" fill="none"/><path d="M50 86V36l17 12-17 13 19 25" fill="none" stroke="${R}" stroke-width="6"/>`],
- ['Binary','#2a2340','#181328',[[20,18,1],[64,18,0],[20,59,0],[64,59,1]].map(([x,y,b])=>`<rect x="${x}" y="${y+4}" width="35" height="35" rx="7" fill="#0d0a18"/><rect x="${x}" y="${y}" width="35" height="35" rx="7" fill="${b?'#3aa596':'#4b416a'}"/>${txt(x+17.5,y+26,25,'#fff',b)}`).join('')]
+ ['Morse Code','#ff9cc2','#d9608f',`<rect x="17" y="17" width="84" height="25" rx="4" fill="${CR}"/><g fill="${R}" stroke="none"><circle cx="34" cy="29.500" r="6"/><rect x="46" y="23.500" width="38" height="12" rx="6"/></g><path d="M28 52h62l11 42H17z" fill="${BL}"/><path d="M17 94h84v6H17z" fill="${BD}"/><path d="M54 46h10v22H54z" fill="${G}"/><path d="M42 74v5a17 13 0 0 0 34 0v-5z" fill="#c42f1a"/><ellipse cx="59" cy="74" rx="17" ry="13" fill="${G}"/><ellipse cx="59" cy="74" rx="12" ry="8.500" fill="#ff6a45"/>`],
+ ['NATO Alphabet','#a9d8f7','#7fbce3',card(15,54,36,CR,'A')+card(41,20,36,'#f2b63b','B')+card(67,54,36,CR,'C')],
+ ['Semaphore','#ffe9a0','#f3cc5a',`${flag(1)}${flag(-1)}<path d="M44 104V72q0-12 15-12t15 12v32z" fill="#4a86d8"/><path d="M51 61l8 11 8-11z" fill="#fff"/><circle cx="59" cy="48" r="12" fill="#b87448"/><path d="M46 44q1-14 13-14t13 14z" fill="#fff"/>`],
+ ['Braille','#ffd0bf','#f3a58c',[0,1,2,3,4,5].map(i=>{const x=42+(i%2)*34,y=28+(i>>1)*29,on=[1,0,1,1,1,0][i];return on?`<circle cx="${x}" cy="${y+3}" r="11" fill="#a8134c"/><circle cx="${x}" cy="${y}" r="11" fill="#e8663d"/><path d="M${x-5} ${y-3}q3-4 7-3" fill="none" stroke="#fbc3a8"/>`:`<circle cx="${x}" cy="${y}" r="8" fill="#d8caad" stroke="#a89a7c"/>`}).join('')],
+ ['Signal Flags','#bfe3dc','#8cc7bc',`<path d="M24 12v92" stroke-width="4"/><path d="M24 17h66v24H24z" fill="#fff"/><path d="M57 17h33L78 29l12 12H57z" fill="#4a86d8"/><path d="M24 47h66v24H24z" fill="#f2b63b"/><path d="M57 47h33v24H57z" fill="#a8134c"/><path d="M24 77h66v24H24z" fill="${R}"/><path d="M42 77h30v24H42z" fill="#fff"/>`],
+ ['Tap Code','#ff8fb7','#e8669a',`<rect x="19" y="17" width="80" height="80" rx="7" fill="${CR}"/>${[...Array(25)].map((_,i)=>{const x=31+i%5*14,y=29+(i/5|0)*14,row=(i/5|0)===2&&i%5<4,col=i%5===3&&(i/5|0)<3;return`<circle cx="${x}" cy="${y}" r="${i===13?6.5:3.5}" fill="${i===13?R:row||col?'#f2b63b':'#bdb19a'}" stroke-width="${i===13?2.5:0}"/>`}).join('')}`],
+ ['Pigpen Cipher','#ffd94d','#f0b429',`<rect x="17" y="17" width="84" height="80" rx="7" fill="#fffaf0"/><g fill="none" stroke="#4a86d8" stroke-width="5"><path d="M29 27v24h22M66 27h24v24H66zM29 64h22v23M69 87l10-22 11 22"/></g><g fill="${R}" stroke="none"><circle cx="41" cy="38" r="4.500"/><circle cx="78" cy="39" r="4.500"/><circle cx="38" cy="76" r="4.500"/></g>`],
+ ['Runes','#cfe3ae','#a5c47c',`<path d="M33 98q-9-50 6-74 21-15 42 2 13 24 4 72z" fill="#fff"/><path d="M85 98q9-48-4-72l-9-6q10 30 4 78z" fill="#e3e6d3" stroke="none"/><path d="M33 98q-9-50 6-74 21-15 42 2 13 24 4 72z" fill="none"/><path d="M50 86V36l17 12-17 13 19 25" fill="none" stroke="${R}" stroke-width="6"/>`],
+ ['Binary','#d9ccf7','#b5a1e6',[[20,18,1],[64,18,0],[20,59,0],[64,59,1]].map(([x,y,b])=>`<rect x="${x}" y="${y+4}" width="35" height="35" rx="7" fill="#a8134c"/><rect x="${x}" y="${y}" width="35" height="35" rx="7" fill="${b?'#ff8a5c':'#fff'}"/>${txt(x+17.5,y+26,25,'#a8134c',b)}`).join('')]
 ];
 const I={
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
@@ -218,7 +217,7 @@ const I={
  play:'<path d="M7 4.500v15l12-7.500z"/>',skip:'<path d="M5 5v14l9-7zM18 5v14"/>'
 };
 const rb=(id,i,label)=>`<button class="rb" id="${id}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg></button>`;
-const SCALLOP=`<svg viewBox="0 0 56 56" aria-hidden="true"><path d="${[...Array(12)].map((_,i)=>{const p=a=>[28+23*Math.cos(a),28+23*Math.sin(a)].map(v=>v.toFixed(1)).join(' '),s=Math.PI/6;return`${i?'':'M'+p(0)}A6.500 6.500 0 0 1 ${p((i+1)*s)}`}).join('')}z" fill="#ffd94d" stroke="#4f0c20" stroke-width="2"/></svg>`;
+const SCALLOP=`<svg viewBox="0 0 56 56" aria-hidden="true"><path d="${[...Array(12)].map((_,i)=>{const p=a=>[28+23*Math.cos(a),28+23*Math.sin(a)].map(v=>v.toFixed(1)).join(' '),s=Math.PI/6;return`${i?'':'M'+p(0)}A6.500 6.500 0 0 1 ${p((i+1)*s)}`}).join('')}z" fill="#ffd94d" stroke="#a8134c" stroke-width="2"/></svg>`;
 
 /* ---------- screens ---------- */
 const app=document.getElementById('app');
@@ -226,23 +225,27 @@ let leave=()=>{};
 const go=h=>{if(location.hash.slice(1)===h)route();else location.hash=h};
 const el=id=>document.getElementById(id);
 
+const FONTS=[['Gabarito','Gabarito'],['Familjen','Familjen Grotesk'],['Caprasimo','Caprasimo','Figtree'],['DynaPuff','DynaPuff','Gabarito'],['Instrument','Instrument Serif','Familjen Grotesk'],['Sometype','Sometype Mono']];
+const setFont=i=>{const [,d,b]=FONTS[i]||FONTS[0],q=document.documentElement.style;q.setProperty('--fd',`"${d}",Arial,sans-serif`);q.setProperty('--fb',`"${b||d}",Arial,sans-serif`)};
+setFont(me.font);
 function languages(){
- app.innerHTML=`<div class="strip" style="min-height:78px"><h1>Pick a code to learn</h1></div><div class="sheet langs"><ul>${LANGS.map(([n,a,b,c],i)=>{const x=icon(a,b,c);return`<li>${i?`${x}${n}<small>Soon</small>`:`<button id="open">${x}${n}</button>`}</li>`}).join('')}</ul></div>`;
+ app.innerHTML=`<div class="strip" style="min-height:78px"><h1 class="brand">${LOGO}Poppycock</h1></div><div class="sheet langs"><h2>Pick a code</h2><ul>${LANGS.map(([n,a,b,c],i)=>{const x=icon(a,b,c);return`<li>${i?`${x}${n}<small>Soon</small>`:`<button id="open">${x}${n}</button>`}</li>`}).join('')}</ul><div class="try">Mockup only: try a font. It changes the whole app.<div>${FONTS.map(([n,d],i)=>`<button class="t" data-f="${i}" aria-pressed="${i===(me.font||0)}"><b style="font-family:'${d}'">Pop</b>${n}</button>`).join('')}</div></div></div>`;
+ for(const b of app.querySelectorAll('[data-f]'))b.onclick=()=>{me.font=+b.dataset.f;save();setFont(me.font);for(const x of app.querySelectorAll('[data-f]'))x.setAttribute('aria-pressed',x===b)};
  el('open').onclick=()=>go('morse');
 }
 
-const LOOKS=[['quilt','Quilt'],['stamp','Ink stamp'],['punch','Punched ticket'],['press','Pressed in']];
-const PAIRS=[['#ffd94d','#ffc21f','#4f0c20'],['#1d4ed8','#3b69ea','#fff'],['#ff7a3d','#ff9a5c','#4f0c20'],['#8f1734','#a92c4a','#fff'],['#ff6fa8','#ff9cc2','#4f0c20'],['#a9d3f5','#c9e4fa','#4f0c20']];
+const T='#8f0f40';
+const PAIRS=[['#ffd94d','#ffe88f',T],['#ff8fb7','#ffb3cf',T],['#a9d8f7','#d3ebfb',T],['#ff8a5c','#ffb08f',T],['#cfe3ae','#e4f0cf',T],['#ffe9a0','#fff5cf',T],['#d9ccf7','#ece5fc',T]];
+const RARE=[['#3f74e0','#6391ea','#fff'],['#a8134c','#c23a6d','#fff']];
 const CORNER=['0 0','100% 0','100% 100%','0 100%'];
 /* colours and corners are picked from the class number, so a finished tile never changes */
-const dye=m=>{const [a,b,t]=PAIRS[(m*5+(m/6|0)*3+(m/36|0))%6];return`--a:${a};--b:${b};--t:${t};--at:${CORNER[(m*7+(m/4|0))%4]};--r:${m*37%17-8}deg`};
+const dye=m=>{const [a,b,t]=m%14===8?RARE[0]:m%14===1&&m>1?RARE[1]:PAIRS[(m*5+(m/6|0)*4)%7];return`--a:${a};--b:${b};--t:${t};--at:${CORNER[(m*7+(m/4|0))%4]}`};
 let preview=false;
 function classes(){
  const n=preview?41:next(),d=new Set(preview?Array.from({length:40},(_,k)=>k+1):me.done);
  app.innerHTML=`<div class="strip">${rb('menu','menu','All codes')}</div><div class="sheet classes"><h2>Morse Code</h2><p>${d.size} finished</p>
- <div class="try">Mockup only: tap a style for finished classes.<div>${LOOKS.map(([k,t],j)=>`<button class="t ${k}" data-look="${k}" aria-pressed="${me.look===k}"><span class="n gem" style="${dye(j+2)}">${j+1}</span>${t}</button>`).join('')}</div><label for="pre"><input type="checkbox" id="pre" ${preview?'checked':''}>Pretend I have finished 40</label></div>
- <div class="grid ${me.look}">${Array.from({length:TOTAL},(_,k)=>{const m=k+1;return`<button data-n="${m}" class="n${d.has(m)?' gem':''}${m===n&&!d.has(m)?' cur':''}"${d.has(m)?` style="${dye(m)}"`:''} aria-label="Class ${m}${d.has(m)?', finished':''}">${m}</button>`}).join('')}</div></div>`;
- for(const b of app.querySelectorAll('[data-look]'))b.onclick=()=>{me.look=b.dataset.look;save();app.querySelector('.grid').className='grid '+me.look;for(const x of app.querySelectorAll('[data-look]'))x.setAttribute('aria-pressed',x===b)};
+ <div class="try"><label for="pre"><input type="checkbox" id="pre" ${preview?'checked':''}>Mockup only: pretend I have finished 40</label></div>
+ <div class="grid">${Array.from({length:TOTAL},(_,k)=>{const m=k+1;return`<button data-n="${m}" class="n${d.has(m)?' gem':''}${m===n&&!d.has(m)?' cur':''}"${d.has(m)?` style="${dye(m)}"`:''} aria-label="Class ${m}${d.has(m)?', finished':''}">${m}</button>`}).join('')}</div></div>`;
  el('pre').onchange=e=>{preview=e.target.checked;classes();el('pre').focus()};
  app.querySelector('.grid').onclick=e=>{const b=e.target.closest('[data-n]');if(b){wake();go('class-'+b.dataset.n)}};
  el('menu').onclick=()=>go('');
@@ -252,7 +255,7 @@ function classes(){
 function klass(n){
  const les=lesson(n);
  let i=0,pos=0,cur='',shown=false,locked=false,isDown=false,t0=0,tUp=0,run=0,commitT,labelT,moveT;
- app.innerHTML=`<div class="class"><div class="row">${rb('menu','menu','All codes')}<i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
+ app.innerHTML=`<div class="class"><div class="row">${rb('menu','menu','All codes')}<span class="brand">${LOGO}Poppycock</span><i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
  <div class="row"><button class="n" id="num" aria-label="Class ${n}. See all classes">${n}</button><h1>Morse Code</h1>${rb('help','help','Show the code')}</div>
  <div class="dots" id="dots" role="img"></div><p class="ask" id="ask"></p><div class="rack" id="rack"></div><div class="tape" id="tape" role="img"></div>
  <button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash. The space bar works too.">${KEY}</button>
@@ -387,7 +390,7 @@ function klass(n){
   off();leave=()=>{};
   if(!me.done.includes(n)){me.done.push(n);save()}
   const nx=n<TOTAL?lesson(n+1):null;
-  app.innerHTML=`<div class="done ${me.look}"><div class="n gem" style="${dye(n)}" aria-hidden="true">${n}</div><h1>Class ${n} finished</h1>${nx?`<p>Next: ${nx.title}</p><button class="go" id="nx">Start class ${n+1}</button>`:'<p>That was the last one. You can read and send Morse code.</p>'}<button class="link" id="all">All classes</button></div>`;
+  app.innerHTML=`<div class="done"><div class="n gem" style="${dye(n)}" aria-hidden="true">${n}</div><h1>Class ${n} finished</h1>${nx?`<p>Next: ${nx.title}</p><button class="go" id="nx">Start class ${n+1}</button>`:'<p>That was the last one. You can read and send Morse code.</p>'}<button class="link" id="all">All classes</button></div>`;
   if(nx)el('nx').onclick=()=>{wake();go('class-'+(n+1))};
   el('all').onclick=()=>go('morse');
  }
