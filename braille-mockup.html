@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>Poppycock braille mockup</title>
+<meta name="claude:search" content="Playable mockup of the braille part of Poppycock, an app for learning codes. Six ways to write braille dots to compare: egg carton, poppy garden, popper toy, dominoes, stylus and braille machine. Also has a Read tab and a Chat tab.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffb8d2">
+<link rel="stylesheet" href="styles.css">
+<style>
+.mock{max-width:430px;min-height:100%;margin:auto;padding:calc(12px + var(--t)) 16px calc(14px + var(--b));display:flex;flex-direction:column;gap:12px}
+.mock h1{font-size:25px;display:flex;align-items:center;gap:8px}.mock h1 svg{width:34px;height:38px}.mock h1 .rb{margin-left:auto;width:44px;height:44px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.seg button{min-height:44px;border:3px solid var(--ink);border-radius:14px;background:#fff;font:700 16px/1.1 var(--fd);box-shadow:0 4px 0 var(--drop)}
+.seg [aria-pressed=true]{background:var(--yellow);transform:translateY(3px);box-shadow:0 1px 0 var(--drop)}
+.seg.ways button{border-width:2px;font:600 15px/1.1 var(--fb);min-height:44px;box-shadow:none;background:var(--pale)}.seg.ways [aria-pressed=true]{background:var(--ink);color:#fff;transform:none}
+.mock .ask{margin:2px 0 0;min-height:25px}
+.mock .caps{margin:0 auto}.mock .shelf{margin:0 auto}
+.tile{width:56px;height:86px;flex:0 1 56px;border:3px solid var(--ink);border-radius:12px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;font:700 25px/1 var(--fd);box-shadow:3px 2px 0 var(--drop)}
+.tile svg{width:24px;height:36px;background:#fffdf8;border-radius:5px;padding:2px;box-sizing:content-box}.tile.on{background:var(--yellow);outline:4px solid var(--pale)}.tile.ok{background:var(--sky)}
+.stage{flex:1 1 300px;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.stage svg.dev{width:100%;height:100%;max-height:360px;margin:auto;overflow:visible}
+[data-dot],[data-half]{cursor:pointer}[data-dot]:focus-visible,[data-half]:focus-visible{outline:none}[data-dot]:focus-visible .hit,[data-half]:focus-visible .hit{stroke:var(--ink);stroke-width:4;stroke-dasharray:6 6}
+.in{transform-box:fill-box;transform-origin:50% 80%;animation:plop .22s cubic-bezier(.3,1.8,.5,1) both}@keyframes plop{from{transform:scale(.2)}to{transform:none}}
+.foot2{display:flex;gap:10px;align-items:center}.foot2 .go{flex:1;min-height:50px;padding:6px 12px 12px}
+.sheetcell{width:210px;margin:6px auto;background:#fffdf8;border:3px solid var(--ink);border-radius:26px;box-shadow:0 7px 0 var(--drop);padding:26px 38px}.sheetcell svg{width:100%}
+.four{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}.four button{min-height:76px;border:3px solid var(--ink);border-radius:16px;background:#fff;box-shadow:inset 0 -5px 0 #f3bfd0,3px 3px 0 var(--drop);font:700 32px/1 var(--fd)}.four .yes{background:var(--sky)}.four button:disabled{opacity:.4}
+.mock .note{flex:0 0 auto;margin:0;min-height:70px}
+html,body{height:100%}.mock{height:100%;min-height:560px}.foot2{margin-top:8px}@media(max-height:700px){.mock{gap:8px}.tile{height:74px;font-size:21px}.tile svg{width:20px;height:30px}}
+@media(prefers-reduced-motion:reduce){.in{animation:none}}
+</style>
+</head>
+<body>
+<main class="mock" id="app"></main>
+<script>
+{
+const BR={A:'1',B:'12',C:'14',D:'145',E:'15',F:'124',G:'1245',H:'125',I:'24',J:'245',K:'13',L:'123',M:'134',N:'1345',O:'135',P:'1234',Q:'12345',R:'1235',S:'234',T:'2345',U:'136',V:'1236',W:'2456',X:'1346',Y:'13456',Z:'1356'};
+const BACK=Object.fromEntries(Object.entries(BR).map(([k,v])=>[v,k])),AZ=Object.keys(BR);
+const O='#a8134c',Y='#ffd94d',Y2='#f0b429',P='#f0432a',C='#fff5f8',V='#d9ccf7',V2='#b5a1e6',S='#a9d8f7',S2='#7fbce3',DR='#f57fab',GR='#cfe3ae',GR2='#a5c47c';
+const LOGO=`<svg viewBox="14 40 178 170" aria-hidden="true"><g transform="translate(-14 8) scale(.9)"><path d="M31 268C38 168 52 128 62 100C66 72 84 52 110 50C128 50 140 60 152 70L212 92C223 96 226 104 220 109C204 111 184 112 164 111C157 114 151 117 146 120C130 124 122 138 120 158C119 184 128 226 138 268Z" fill="#fff"/><path d="M96 58C76 50 52 56 38 78C58 74 72 84 92 84C104 80 106 66 96 58Z" fill="#ff8fb7"/><path d="M41 170C70 184 98 184 121 172L124 191C98 203 66 202 38 190Z" fill="#ffd94d"/><circle cx="133" cy="80" r="5.500" fill="#a8134c"/><path d="M212 92C224 97 225 104 220 108C212 108 206 100 212 92Z" fill="#a8134c"/><path d="M162 110q24 1 46-3" stroke="#ff8fb7" stroke-width="3.500" fill="none"/></g></svg>`;
+const icon=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const pic=(dots,cls='')=>`<svg viewBox="0 0 40 60" ${cls} aria-hidden="true">${[1,2,3,4,5,6].map(d=>{const x=d>3?30:10,y=10+((d-1)%3)*20,on=dots.includes(d);return on?`<circle cx="${x}" cy="${y+1.400}" r="8" fill="${O}"/><circle cx="${x}" cy="${y}" r="8" fill="${P}"/>`:`<circle cx="${x}" cy="${y}" r="3" fill="#f3bfd0"/>`}).join('')}</svg>`;
+
+/* sound: a small tuned knock for each dot */
+let ac,mute=false;const knock=(f,l=.07)=>{if(mute)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*.6,t+l);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+l);o.connect(g).connect(ac.destination);o.start();o.stop(t+l)}catch{}};
+
+const has=(on,d)=>on.includes(String(d));
+const pos=(d,x0,y0,gx,gy)=>[x0+(d>3?gx:0),y0+((d-1)%3)*gy];
+const dots=f=>[1,2,3,4,5,6].map(f).join('');
+const tag=(d,on,inner)=>`<g data-dot="${d}" role="button" tabindex="0" aria-label="Dot ${d}" aria-pressed="${on}">${inner}</g>`;
+const num=(x,y,d,c=O)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="17" font-weight="700" fill="${c}" stroke="none" style="font-family:var(--fd)">${d}</text>`;
+const dev=(h,s,w=354)=>`<svg class="dev" viewBox="0 0 ${w} ${h}" stroke="${O}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`;
+const flower=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})" stroke="none"><g fill="${P}"><circle cx="-27" r="31"/><circle cx="27" r="31"/></g><g fill="#ff6a45"><circle cy="-27" r="31"/><circle cy="27" r="31"/></g><circle r="17" fill="${Y}"/><circle r="6" fill="${O}"/></g>`;
+const SHELLS=['#fffdf8','#ffd9b8','#ffe9a0','#ffc9a3','#fff5f8','#f6dcc0'];
+
+/* each way draws itself from the dots that are on; `last` is the dot just pressed */
+const WAYS={
+ eggs:{name:'Egg carton',how:'Tap a cup to pop an egg in.',f:380,draw:(on,last)=>dev(316,
+  `<rect x="56" y="14" width="252" height="302" rx="34" fill="${DR}" stroke="none"/><rect x="50" y="4" width="252" height="302" rx="34" fill="${S}"/><path d="M50 262v10q0 34 34 34h184q34 0 34-34v-10q0 26-34 26H84q-34 0-34-26z" fill="${S2}"/>`+
+  dots(d=>{const [x,y]=pos(d,118,58,116,92),o=has(on,d);return tag(d,o,`<rect class="hit" x="${x-54}" y="${y-45}" width="108" height="90" fill="transparent" stroke="none"/><ellipse cx="${x}" cy="${y+8}" rx="45" ry="36" fill="${S2}"/><ellipse cx="${x}" cy="${y+13}" rx="35" ry="25" fill="#5f9fc9" stroke="none"/>${o?`<g class="${last===d?'in':''}"><path d="M${x} ${y-44}c22 0 32 30 32 46a32 30 0 0 1-64 0c0-16 10-46 32-46z" fill="${SHELLS[d-1]}"/><path d="M${x-15} ${y-6}q2-16 11-22" fill="none" stroke="#fff" stroke-width="5"/></g>`:num(x,y+19,d,'#fff')}`)}))},
+ garden:{name:'Poppy garden',how:'Tap the soil to grow a poppy.',f:520,draw:(on,last)=>dev(316,
+  `<rect x="50" y="14" width="264" height="302" rx="30" fill="${DR}" stroke="none"/><rect x="44" y="4" width="264" height="302" rx="30" fill="${GR}"/><path d="M44 266v8q0 32 30 32h204q30 0 30-32v-8q0 24-30 24H74q-30 0-30-24z" fill="${GR2}"/><g stroke="${GR2}" stroke-width="4" fill="none"><path d="M172 40l4-10 4 10M170 146l5-12 5 12M172 246l4-10 5 10M62 108l4-9 4 9M284 204l4-9 4 9"/></g>`+
+  dots(d=>{const [x,y]=pos(d,114,56,124,92),o=has(on,d);return tag(d,o,`<rect class="hit" x="${x-54}" y="${y-45}" width="108" height="90" fill="transparent" stroke="none"/><ellipse cx="${x}" cy="${y+12}" rx="38" ry="24" fill="#c98a5e"/>${o?`<g class="${last===d?'in':''}"><path d="M${x} ${y+16}v-18" stroke="#6f9a45" stroke-width="6"/>${flower(x,y-8,.62)}</g>`:`<path d="M${x-14} ${y+8}h0M${x+12} ${y+6}h0M${x+17} ${y+17}h0M${x-18} ${y+18}h0" stroke="#a8683f" stroke-width="5"/>`+num(x,y+19,d,'#fff')}`)}))},
+ pop:{name:'Popper toy',how:'Pop the bubbles in. Pop again to undo.',f:760,draw:(on,last)=>dev(316,
+  `<rect x="76" y="14" width="214" height="302" rx="56" fill="${DR}" stroke="none"/><rect x="70" y="4" width="214" height="302" rx="56" fill="#ff8fb7"/><path d="M71 104h212v102H71z" fill="${Y}"/><path d="M70 206h214v44q0 56-56 56H126q-56 0-56-56z" fill="${S}"/>`+
+  dots(d=>{const [x,y]=pos(d,127,57,100,98),o=has(on,d),c=[['#ffb3cf','#e36f9c'],['#ffe88f',Y2],['#d3ebfb',S2]][(d-1)%3];return tag(d,o,`<circle class="hit" cx="${x}" cy="${y}" r="49" fill="transparent" stroke="none"/>${o?`<circle cx="${x}" cy="${y}" r="38" fill="${c[1]}"/><path class="${last===d?'in':''}" d="M${x-24} ${y+4}a24 24 0 0 0 48 0" fill="none" stroke="${c[0]}" stroke-width="7"/>${num(x,y-3,d)}`:`<circle cx="${x}" cy="${y+3}" r="38" fill="${c[1]}"/><circle cx="${x}" cy="${y-3}" r="36" fill="${c[0]}"/><path d="M${x-20} ${y-12}q6-14 20-15" fill="none" stroke="#fff" stroke-width="6"/>${num(x,y+8,d)}`}`)}))},
+ halves:{name:'Dominoes',how:'Two taps: a left half, then a right.',f:300,draw:(on,last,st)=>{
+  const H=['','1','2','3','12','13','23','123'],half=(p,x,y,w,h,r)=>[1,2,3].map(k=>`<circle cx="${x+w/2}" cy="${y+h*(k*2-1)/6}" r="${p.includes(k)?r:r*.38}" fill="${p.includes(k)?P:'#f3bfd0'}" stroke="none"/>`).join('');
+  const side=(right)=>H.map((p,i)=>{const x=(right?186:8)+(i%4)*41,y=122+(i>>2)*98,sel=st[right?'r':'l']===p;return`<g data-half="${right?'r':'l'}${p}" role="button" tabindex="0" aria-label="${right?'Right':'Left'} half, ${p?'dots '+[...p].map(k=>+k+(right?3:0)).join(' '):'empty'}"><rect x="${x}" y="${y+5}" width="36" height="84" rx="9" fill="${O}"/><rect class="hit" x="${x}" y="${y+(sel?4:0)}" width="36" height="84" rx="9" fill="${sel?Y:C}"/>${half(p,x,y+(sel?4:0),36,84,9)}</g>`}).join('');
+  return dev(316,`<rect x="136" y="10" width="86" height="104" rx="14" fill="${DR}" stroke="none"/><rect x="132" y="2" width="45" height="104" rx="14" fill="${st.l==null?'#ffdce8':C}" ${st.l==null?'stroke-dasharray="7 7"':''}/><rect x="177" y="2" width="45" height="104" rx="14" fill="${st.r==null?'#ffdce8':C}" ${st.r==null?'stroke-dasharray="7 7"':''}/>${st.l!=null?half(st.l,132,4,45,100,11):''}${st.r!=null?half(st.r,177,4,45,100,11):''}<g stroke="none">${num(66,70,'Left')}${num(288,70,'Right')}</g>${side(0)}${side(1)}`)}},
+ stylus:{name:'Stylus',how:'Poke the paper with the stylus.',f:210,draw:(on,last)=>{const at=last||5,[px,py]=pos(at,122,64,106,90);return dev(316,
+  `<rect x="62" y="14" width="236" height="302" rx="14" fill="${DR}" stroke="none"/><rect x="56" y="4" width="236" height="302" rx="14" fill="#fffdf8"/><path d="M56 24h236" stroke="#f3bfd0"/><circle cx="76" cy="14" r="3"/><circle cx="272" cy="14" r="3"/>`+
+  dots(d=>{const [x,y]=pos(d,122,64,106,90),o=has(on,d);return tag(d,o,`<rect class="hit" x="${x-52}" y="${y-44}" width="104" height="88" fill="transparent" stroke="none"/><rect x="${x-33}" y="${y-33}" width="66" height="66" rx="18" fill="#fff0f5" stroke="#e7a9bf" stroke-width="2"/>${o?`<g class="${last===d?'in':''}"><circle cx="${x}" cy="${y+4}" r="21" fill="${O}" stroke="none"/><circle cx="${x}" cy="${y}" r="21" fill="#ffe88f"/><path d="M${x-10} ${y-4}q3-8 10-8" fill="none" stroke="#fff" stroke-width="4"/></g>`:num(x,y+6,d,'#c98aa3')}`)})+
+  `<g transform="translate(${px+4} ${py+4})" pointer-events="none"><path d="M0 0l10 26 8-5z" fill="${S2}"/><path d="M8 26l12-8 14 20q14 22 4 30t-22-12z" fill="${P}"/><path d="M20 34q10 12 14 24" stroke="#ff9d86" stroke-width="4" fill="none"/></g>`)}},
+ machine:{name:'Machine',how:'Press keys together or one by one.',f:160,draw:(on)=>dev(316,
+  `<path d="M34 50h286q22 0 23 22l6 204q0 26-26 26H31q-26 0-26-26l6-204q1-22 23-22z" fill="${DR}" stroke="none" transform="translate(5 10)"/><rect x="2" y="8" width="24" height="40" rx="9" fill="${Y}"/><rect x="328" y="8" width="24" height="40" rx="9" fill="${Y}"/><rect x="24" y="12" width="306" height="34" rx="10" fill="${V2}"/><path d="M34 46h286q22 0 23 22l6 206q0 26-26 26H31q-26 0-26-26l6-206q1-22 23-22z" fill="${V}"/><path d="M6 270l-1 6q0 24 26 24h292q26 0 26-24l-1-6q-2 18-25 18H31q-23 0-25-18z" fill="${V2}"/>`+
+  [[3,16,96],[2,68,84],[1,120,72],[4,190,72],[5,242,84],[6,294,96]].map(([d,x,y])=>{const o=has(on,d),w=46,h=150;return tag(d,o,`<rect x="${x}" y="${y+10}" width="${w}" height="${h}" rx="16" fill="${O}"/><rect class="hit" x="${x}" y="${y+(o?8:0)}" width="${w}" height="${h}" rx="16" fill="${o?Y:C}"/>${num(x+w/2,y+h/2+(o?16:8),d)}`)}).join(''))}
+};
+
+const WORDS=['DOG','EGG','POPPY','JAM','WAVE','QUIZ'],ASKS=['Name an animal','What’s for lunch?','How are you, in a word?','Name a colour'];
+let tab='write',way='eggs',on='',last=0,half={},wi=0,p=0,typed='',ask=0,shown=false,msg='',down=new Set(),chord=false,readQ='J',opts=[],busy=false;
+const app=document.getElementById('app'),$=q=>app.querySelector(q);
+const list=s=>{const a=[...s];return a.length<2?`dot ${a[0]||''}`:`dots ${a.slice(0,-1).join(', ')} and ${a.at(-1)}`};
+/* a delay that is dropped if the screen changes meanwhile */
+let gen=0;const later=(fn,ms)=>{const g=gen;busy=true;setTimeout(()=>{if(g===gen){busy=false;fn()}},ms)};
+const sort=s=>[...s].sort().join('');
+
+function frame(){
+ gen++;busy=false;
+ app.innerHTML=`<h1>${LOGO}Braille mockup<button class="rb" id="snd" aria-label="Sound">${icon(mute?'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>':'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>')}</button></h1>
+ <div class="seg">${[['write','Write'],['read','Read'],['chat','Chat']].map(([k,t])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${t}</button>`).join('')}</div>`+
+ (tab==='read'?`<p class="ask" role="status" id="ask">Which letter is this?</p><div class="sheetcell">${pic([...BR[readQ]].map(Number))}</div><div class="four">${opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`
+ :`<div class="seg ways">${Object.entries(WAYS).map(([k,w])=>`<button data-way="${k}" aria-pressed="${way===k}">${w.name}</button>`).join('')}</div><p class="ask" role="status" id="ask"></p>
+ ${tab==='write'?'<div><div class="caps" id="caps" style="--c:58px"></div><div class="shelf" id="shelf"></div></div>':'<div class="note" id="note"></div>'}
+ <div class="stage" id="stage"></div><div class="foot2">${tab==='write'?`<button class="rb" id="help" aria-label="Show the dots">${icon('<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>')}</button><button class="go" id="word">Another word</button>`:`<button class="rb" id="rub" aria-label="Rub out">${icon('<path d="M8.500 6H21v12H8.500L3 12zM12 9.500l5 5M17 9.500l-5 5"/>')}</button>${way==='halves'?'':'<button class="go" id="land">Next letter</button>'}<button class="rb" id="q" aria-label="Another question">${icon('<path d="M5 5v14l9-7zM18 5v14"/>')}</button>`}</div>`);
+ for(const b of app.querySelectorAll('[data-tab]'))b.onclick=()=>{tab=b.dataset.tab;if(p>=WORDS[wi].length)p=0;clear();msg='';if(tab==='read')newRead();frame()};
+ for(const b of app.querySelectorAll('[data-way]'))b.onclick=()=>{way=b.dataset.way;if(p>=WORDS[wi].length)p=0;clear();msg='';frame()};
+ for(const b of app.querySelectorAll('[data-o]'))b.onclick=()=>guess(b);
+ $('#snd').onclick=()=>{mute=!mute;frame()};
+ if($('#help'))$('#help').onclick=()=>{shown=true;msg='';paint()};
+ if($('#word'))$('#word').onclick=()=>{gen++;busy=false;wi=(wi+1)%WORDS.length;p=0;shown=false;clear();msg='';paint()};
+ if($('#rub'))$('#rub').onclick=()=>{if(on||half.l!=null)clear();else typed=typed.slice(0,-1);msg='';paint()};
+ if($('#land'))$('#land').onclick=()=>land();
+ if($('#q'))$('#q').onclick=()=>{ask=(ask+1)%ASKS.length;typed='';clear();msg='';paint()};
+ const st=$('#stage');if(st){st.onpointerdown=press;st.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){const t=e.target.closest('[data-dot],[data-half]');if(t){e.preventDefault();hit(t);const s=t.dataset.dot?`[data-dot="${t.dataset.dot}"]`:`[data-half="${t.dataset.half}"]`;$(s)?.focus()}}}}
+ paint();
+}
+const clear=()=>{on='';last=0;half={};chord=false};
+function paint(){
+ if(tab==='read')return;
+ $('#stage').innerHTML=WAYS[way].draw(on,last,half);
+ if(tab==='write'){
+  const w=WORDS[wi],c=w[p];
+  $('#caps').innerHTML=[...w].map((x,i)=>`<span class="tile ${i<p?'ok':i===p?'on':''}">${x}${pic(i<p?[...BR[x]].map(Number):i===p?[...on].map(Number):[])}</span>`).join('');$('#shelf').style.width=Math.min(340,w.length*65+22)+'px';
+  $('#ask').textContent=msg||(!c?'Done!':shown?`${c} is ${list(BR[c])}`:WAYS[way].how);
+ }else{
+  $('#note').innerHTML=(typed||'')+'<i class="caret"></i>';$('#note').style.setProperty('--fs','34px');$('#ask').innerHTML=msg||`Poppy asks: <b>${ASKS[ask]}</b>`;
+ }
+}
+const shake=()=>{const s=$('#stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')};
+function hit(t){
+ if(busy)return;msg='';
+ if(t.dataset.half!=null){
+  const s=t.dataset.half[0],v=t.dataset.half.slice(1);half[s]=v;knock(s==='l'?300:380);
+  if(half.l!=null&&half.r!=null){on=half.l+[...half.r].map(k=>+k+3).join('');paint();later(()=>tab==='write'?check(true):land(),130)}else paint();return;
+ }
+ const d=t.dataset.dot;knock(WAYS[way].f*(1+d*.06),way==='pop'?.05:.08);
+ if(on.includes(d)){on=on.replace(d,'');last=0}else{on=sort(on+d);last=+d}
+ paint();if(tab==='write')check(false);
+}
+/* the letter lands the moment it is right; as many dots as it needs but the wrong ones is a miss */
+function check(final){
+ const w=WORDS[wi],c=w[p];if(!c)return;
+ if(on===BR[c]){later(()=>{p++;shown=false;clear();const end=p>=w.length;msg=end?`${w}! Lovely.`:'';paint();if(end)later(()=>{wi=(wi+1)%WORDS.length;p=0;msg='';paint()},900)},way==='halves'?0:130);return}
+ if(final||on.length>=BR[c].length){const g=BACK[on];msg=g?`That’s ${g}. Try ${c} again.`:`Not quite. ${c} is ${list(BR[c])}.`;shown=true;shake();later(()=>{clear();paint()},260);$('#ask').textContent=msg}
+}
+function land(){if(!on){if(typed&&!typed.endsWith(' '))typed+=' ';clear();paint();return}const g=BACK[on];clear();if(g){typed+=g;msg=''}else{msg='That isn’t a letter yet. Try again.';shake()}paint()}
+function press(e){
+ const t=e.target.closest('[data-dot],[data-half]');if(!t)return;e.preventDefault();down.add(e.pointerId);if(down.size>1)chord=true;hit(t);
+}
+const lift=e=>{down.delete(e.pointerId);if(!down.size&&chord){chord=false;if(tab==='chat'&&on)land()}};
+addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+document.addEventListener('touchstart',e=>{if(e.target.closest?.('#stage'))e.preventDefault()},{passive:false});
+
+/* Read: wrong answers are the same shape turned round, then the nearest others */
+function newRead(){
+ let n;do n=AZ[Math.floor(Math.random()*26)];while(n===readQ);readQ=n;const t=BR[n],turn=m=>sort([...t].map(d=>m[d-1]).join(''));
+ const near=[turn('456123'),turn('321654'),turn('654321')].map(x=>BACK[x]).filter(x=>x&&x!==n),diff=x=>[1,2,3,4,5,6].filter(d=>BR[x].includes(d)!==t.includes(d)).length;
+ const rest=AZ.filter(x=>x!==n&&!near.includes(x)).sort((a,b)=>diff(a)-diff(b));opts=[n,...[...new Set([...near,...rest])].slice(0,3)].sort(()=>Math.random()-.5);
+}
+function guess(b){
+ if(busy)return;const o=b.dataset.o;
+ if(o===readQ){knock(700);b.classList.add('yes');$('#ask').textContent=`Yes, ${o}. It’s ${list(BR[o])}.`;later(()=>{newRead();frame()},650)}
+ else{knock(180);b.disabled=true;$('#ask').textContent=`Not ${o}. That one is ${list(BR[o])}.`}
+}
+frame();
+}
+</script>
+</body>
+</html>
