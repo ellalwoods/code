@@ -56,7 +56,7 @@ let me={send:[],listen:[],pane:'send',speed:0,mute:false};
 try{me={...me,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(me))}catch{}};
 const next=mode=>{const d=new Set(me[mode]);let n=1;while(n<TOTAL&&d.has(n))n++;return n};
-const SPEED=[['Slow',160],['Medium',110],['Fast',70]];
+const SPEED=[['Slow',120],['Medium',90],['Fast',60]];
 const unit=()=>SPEED[me.speed][1];
 
 /* ---------- sound ---------- */
@@ -188,11 +188,15 @@ function klass(mode,n){
 
  /* Paper strip. One dot is one square, a dash is three and the gap is one, so the longest code is 19 squares.
     Every Morse code is an odd number of squares long, so each one can sit dead centre on the grid. */
+ let keep=false,keepT;
+ /* a finished letter stays on the paper for a moment, but never holds up the next one */
+ const fresh=()=>{clearTimeout(keepT);keep=false};
  let inkAt=0,inkRaf=0,inkW=0,demo=false,col0=0,U=12,X0=0;
  const span=p=>[...p].reduce((w,c)=>w+(c==='-'?3:1)+1,-1);
  const guideNow=()=>ex().k==='hear'?(shown&&ex().t.length===1?MORSE[ex().t]:''):(ex().k==='meet'||shown)&&!locked?target():'';
  const colOf=(p,j)=>col0+(j?span(p.slice(0,j))+1:0);
  const strip=()=>{
+  if(keep)return;
   cancelAnimationFrame(inkRaf);inkAt=0;const guide=guideNow(),w=tape.clientWidth;
   U=Math.min(17,Math.floor((w-52-14)/19));X0=(w-19*U)/2;tape.style.setProperty('--u',U+'px');
   if(!locked)col0=guide?(19-span(guide))/2:0;
@@ -214,15 +218,15 @@ function klass(mode,n){
  /* on release the ink settles to exactly one square or three */
  const settle=c=>{
   const w=inkW;cur+=c;strip();const f=[...tape.querySelectorAll('i')].pop();
-  if(f&&w&&!matchMedia('(prefers-reduced-motion:reduce)').matches)f.animate([{width:w+'px',height:Math.min(w,U)+'px'},{width:f.style.width,height:U+'px'}],{duration:110,easing:'ease-out'});
+  if(f&&w&&!matchMedia('(prefers-reduced-motion:reduce)').matches)f.animate([{width:w+'px',height:Math.min(w,U)+'px'},{width:f.style.width,height:U+'px'}],{duration:60,easing:'ease-out'});
  };
  const press=on=>{key.classList.toggle('down',on);tone(on)};
- const stopAll=()=>{run++;clearTimeout(commitT);clearTimeout(labelT);clearTimeout(moveT);isDown=false;demo=false;cancelAnimationFrame(inkRaf);press(false)};
+ const stopAll=()=>{run++;fresh();clearTimeout(commitT);clearTimeout(labelT);clearTimeout(moveT);isDown=false;demo=false;cancelAnimationFrame(inkRaf);press(false)};
 
  /* the machine sends a message by itself */
  async function play(t){
   const id=++run,u=unit(),wait=ms=>new Promise(r=>setTimeout(r,ms)),see=ex().k==='meet'||ex().k==='hear'&&(me.mute||shown);
-  clearTimeout(commitT);clearTimeout(labelT);cur='';isDown=false;press(false);strip();await wait(250);if(id!==run)return;demo=see;
+  clearTimeout(commitT);clearTimeout(labelT);fresh();cur='';isDown=false;press(false);strip();await wait(250);if(id!==run)return;demo=see;
   for(const ch of t){
    if(ch===' '){await wait(u*4);if(id!==run)return;continue}
    if(see&&id===run){cur='';strip()}
@@ -267,21 +271,21 @@ function klass(mode,n){
    say(got?`That was ${nm(got)}. Try ${nm(ch)} again.`:`Not quite. Try ${nm(ch)} again.`);return;
   }
   pos++;if(t[pos]===' ')pos++;
-  shown=false;
-  if(pos>=t.length){locked=true;cur=code;later(850);paint();say(ex().k==='meet'?`That is ${nm(ch)}.`:'Sent.')}else{paint();say(HOW)}
+  shown=false;keep=true;
+  if(pos>=t.length){locked=true;cur=code;later(350);paint();say(ex().k==='meet'?`That is ${nm(ch)}.`:'Sent.')}else{paint();say(HOW);keepT=setTimeout(()=>{fresh();strip()},180)}
  }
  function down(){
   if(i>=les.ex.length)return;wake();
   if(L2){if(!locked)play(ex().t);return}
   if(isDown)return;run++;clearTimeout(commitT);if(demo){demo=false;cur=''}
-  if(!locked&&cur===target()&&performance.now()-tUp>unit()*2)commit();
   isDown=true;t0=performance.now();press(true);
-  if(!locked)ink()
+  if(!locked){fresh();ink()}
  }
  function up(){
   if(!isDown)return;isDown=false;clearTimeout(labelT);tUp=performance.now();press(false);if(locked)return;
-  settle(tUp-t0<unit()*2?'.':'-');const w=target(),u=unit();
-  commitT=setTimeout(commit,cur===w?Math.max(u*2.5,300):w.startsWith(cur)?1900:u*3+150);
+  settle(tUp-t0<unit()*2?'.':'-');const w=target();
+  /* right: move on at once. Part way there: give time to think. Wrong: wait just long enough for the last tap. */
+  if(cur===w)commit();else commitT=setTimeout(commit,w.startsWith(cur)?1900:unit()*2.5);
  }
  key.onpointerdown=e=>{if(e.button)return;e.preventDefault();try{key.setPointerCapture(e.pointerId)}catch{}down()};
  key.onpointerup=key.onpointercancel=key.onlostpointercapture=up;
@@ -293,13 +297,13 @@ function klass(mode,n){
  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',hide);
 
  rack.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||locked)return;const x=ex(),o=x.opts[b.dataset.o];wake();
-  if(o===x.t){run++;press(false);b.classList.add('ok');demo=false;cur='';shown=o.length===1;strip();if(shown)cur=MORSE[o];strip();say(`Yes, ${nm(o)}.`);later(1000)}
+  if(o===x.t){run++;press(false);b.classList.add('ok');demo=false;cur='';shown=o.length===1;strip();if(shown)cur=MORSE[o];strip();say(`Yes, ${nm(o)}.`);later(600)}
   else{b.classList.add('no');b.disabled=true;say('Not that one. Listen again.');play(x.t)}};
  const labels=()=>{const s=SPEED[me.speed][0];el('speed').lastElementChild.textContent=['Slow','Mid','Fast'][me.speed];el('speed').setAttribute('aria-label','Speed: '+s);
   el('snd').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${me.mute?I.off:I.on}</svg>`;el('snd').setAttribute('aria-label',me.mute?'Sound is off':'Sound is on')};
  el('speed').onclick=()=>{me.speed=(me.speed+1)%3;save();labels()};
  el('snd').onclick=()=>{me.mute=!me.mute;save();labels();tone(false)};
- el('help').onclick=()=>{if(locked)return;shown=true;if(ex().k==='hear'){wake();play(ex().t)}else strip()};
+ el('help').onclick=()=>{if(locked)return;fresh();shown=true;if(ex().k==='hear'){wake();play(ex().t)}else strip()};
  el('hear').onclick=()=>{if(!locked){wake();play(ex().t)}};
  el('skip').onclick=el('got').onclick=()=>advance();
  el('num').onclick=()=>go('morse');
