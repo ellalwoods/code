@@ -29,9 +29,13 @@ const SAY=natoLevels(26,8,10,8,6,8), HEAR=natoLevels(6,6,10,10,5,8);HEAR[0].name
 const brlLevels=()=>[['Letters','A to J','A, B, C, D',10],['Letters','K to T','The same shapes plus dot 3',10],['Letters','U to Z','U, V, W, X, Y, Z',6],['Words','Short words','TEA, RAIN, NIGHT',20],['Words','Longer words','GARDEN, WINTER',14],['In between','Numbers','1, 2, 3, 2026',8],['In between','Capitals and punctuation','Hi, Sam.',8],['Shortcuts','One letter, one word','B is but, C is can',16],['Shortcuts','Little words','the, and, of, with',10],['Shortcuts','Chunks','sh, ch, ing',10],['Shortcuts','Words with chunks','fish, king, star',10],['Sentences','Phrases','fish and chips',12],['Sentences','Full sentences','Can you swim with us?',14]].map(([part,name,eg,len])=>({part,name,eg,len}));
 const WRITE=brlLevels(), READ=brlLevels();
 for(const s of [...CHAT,...NATO_CHAT,...BRL_CHAT])s.len=s.asks.length/s.per;
-for(const track of [LEVELS,CHAT,SAY,HEAR,NATO_CHAT,WRITE,READ,BRL_CHAT]){let at=1;track.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1})}
+/* Auslan: three new signs a class, then a class that mixes them with everything before */
+const SIGNS=AUS.map(([part,name,items])=>({part,name,items:items.map(([t,clip,page,also])=>({t,clip,page,also}))}));
+const ausLevels=()=>SIGNS.map(({part,name,items})=>({part,name,eg:items.slice(0,3).map(x=>x.t).join(', '),len:Math.ceil(items.length/3)*2}));
+const WATCH=ausLevels(),COPY=ausLevels();
+for(const track of [LEVELS,CHAT,SAY,HEAR,NATO_CHAT,WRITE,READ,BRL_CHAT,WATCH,COPY]){let at=1;track.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1})}
 /* Send and Listen share a ladder; Chat has its own */
-const TRACKS={send:LEVELS,listen:LEVELS,chat:CHAT,say:SAY,hear:HEAR,call:NATO_CHAT,write:WRITE,read:READ,note:BRL_CHAT};
+const TRACKS={send:LEVELS,listen:LEVELS,chat:CHAT,say:SAY,hear:HEAR,call:NATO_CHAT,write:WRITE,read:READ,note:BRL_CHAT,watch:WATCH,sign:COPY};
 const levels=mode=>TRACKS[mode], total=mode=>levels(mode).at(-1).to;
 
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -83,6 +87,20 @@ function brlLesson(mode,n){
  }
  return done(ex,st.no===7&&i===3?'Capital letters':ex.slice(0,st.no>11?1:3).map(e=>e.t).join(', '));
 }
+/* Auslan: a wrong option never shares the clip, or is another meaning of the same sign */
+const clash=(a,b)=>a.t===b.t||a.clip===b.clip||a.also.includes(b.t)||b.also.includes(a.t);
+function ausLesson(mode,n){
+ const st=levels(mode).find(s=>n<=s.to),i=n-st.from,r=rng(n*5003+(mode==='sign'?7:0)),all=SIGNS[st.no-1].items,g=i>>1,fresh=all.slice(g*3,g*3+3),past=all.slice(0,g*3),older=SIGNS.slice(0,st.no-1).flatMap(s=>s.items);
+ const ask=x=>{
+  if(mode==='sign')return{k:'do',...x};
+  const opts=[x];for(const y of [...shuffle(all,r),...shuffle(older,r),...shuffle(SIGNS[(st.no)%SIGNS.length].items,r)]){if(opts.length===4)break;if(!opts.some(o=>clash(o,y)))opts.push(y)}
+  return{k:'pick',...x,opts:shuffle(opts.map(o=>o.t),r)};
+ };
+ const two=(pool,c)=>shuffle(pool,r).slice(0,c),names=fresh.map(x=>x.t);
+ if(i%2===0){let a=shuffle(fresh,r),b=shuffle(fresh,r);if(b.length>1&&b[0]===a.at(-1))b.push(b.shift());
+  return{n,st,title:`Meet ${names.join(', ')}`,ex:[...fresh.map(x=>({k:'meet',...x})),...[...a,...(mode==='sign'?[]:b),...two(past,1)].map(ask)]}}
+ return{n,st,title:`${names.join(', ')} and some from before`,ex:[...shuffle([...fresh,...two(past,3),...two(older,2)],r),...(past.length||older.length?[]:fresh)].map(ask)};
+}
 /* NATO: learn a word by picking it from four that share its letter, then dial it from memory.
    Hearing CHARLIE gives the C away, so Listen is about holding a whole word in your head. */
 function natoLesson(mode,n){
@@ -120,6 +138,7 @@ function chatLesson(mode,n){
 function lesson(mode,n){
  if(mode==='chat'||mode==='call'||mode==='note')return chatLesson(mode,n);
  if(mode==='write'||mode==='read')return brlLesson(mode,n);
+ if(mode==='watch'||mode==='sign')return ausLesson(mode,n);
  if(mode==='say'||mode==='hear')return natoLesson(mode,n);
  const st=LEVELS.find(s=>n<=s.to), i=n-st.from, r=rng(n*7919+(mode==='listen'?13:0));
  const hear=(t,pool)=>{const near=shuffle(pool.filter(x=>x!==t),r).sort((a,b)=>Math.abs(a.length-t.length)-Math.abs(b.length-t.length));return{k:'hear',t,opts:shuffle([t,...near.slice(0,3)],r)}};
@@ -139,14 +158,14 @@ function lesson(mode,n){
 
 /* ---------- saved state ---------- */
 const SAVE='learn-codes-v1';
-let me={send:[],listen:[],chat:[],say:[],hear:[],call:[],npane:'say',write:[],read:[],note:[],bpane:'write',tool:'stylus',draft:null,words:[],pane:'send',speed:0,mute:false};
+let me={send:[],listen:[],chat:[],say:[],hear:[],call:[],npane:'say',write:[],read:[],note:[],bpane:'write',watch:[],sign:[],apane:'watch',tool:'stylus',draft:null,words:[],pane:'send',speed:0,mute:false};
 try{me={...me,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 if(!['send','listen','chat'].includes(me.pane))me.pane='chat';
 if(!Array.isArray(me.words))me.words=[];
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(me))}catch{}};
 /* which code a pane belongs to */
-const codeOf=mode=>['say','hear','call'].includes(mode)?'nato':['write','read','note'].includes(mode)?'braille':'morse';
-const SLOT={morse:'pane',nato:'npane',braille:'bpane'};
+const codeOf=mode=>['say','hear','call'].includes(mode)?'nato':['write','read','note'].includes(mode)?'braille':['watch','sign'].includes(mode)?'auslan':'morse';
+const SLOT={morse:'pane',nato:'npane',braille:'bpane',auslan:'apane'};
 const next=mode=>{const d=new Set(me[mode]);let n=1;while(n<total(mode)&&d.has(n))n++;return n};
 const SPEED=[['Slow',120],['Medium',90],['Fast',60]];
 const unit=()=>SPEED[me.speed][1];
@@ -229,6 +248,7 @@ const I={
  back:'<path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>',
+ hand:'<path d="M7 12V6.500a1.500 1.500 0 0 1 3 0V11M10 11V4.500a1.500 1.500 0 0 1 3 0V11M13 11V5.500a1.500 1.500 0 0 1 3 0V12M16 12V8.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.500L3.500 14a1.500 1.500 0 0 1 2.500-1.500L7 14z"/>',
  pen:'<path d="M4 20l1.500-5L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/>',eye:'<path d="M2 12q4.500-7 10-7t10 7q-4.500 7-10 7T2 12z"/><circle cx="12" cy="12" r="3"/>',swap:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
  call:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
  key:'<path d="M3 19h18M6 19v-4h12v4M12 15v-4"/><circle cx="12" cy="7" r="4"/>',ear:'<path d="M7 9a5 5 0 0 1 10 0c0 4-4 4.500-4 8a3 3 0 0 1-5.500 1.500M10 9.500a2 2 0 0 1 4 0c0 1.500-1.500 1.800-1.500 3"/>',chat:'<path d="M4 4.500h16v11.500h-9l-5 4v-4H4zM8.500 10.300v0M12 10.300h4"/>',rub:'<path d="M8.500 6H21v12H8.500L3 12zM12 9.500l5 5M17 9.500l-5 5"/>',space:'<path d="M4 10v5h16v-5"/>',shut:'<path d="M5 5l14 14M19 5L5 19"/>',
@@ -263,7 +283,7 @@ function splash(){
  Promise.race([document.fonts.load('700 40px DynaPuff'),new Promise(r=>setTimeout(r,800))]).then(start,start);
 }
 function languages(){
- const tally=PANES_OF=>{const m=PANES_OF.map(p=>p[0]),done=m.reduce((t,k)=>t+me[k].length,0),all=m.reduce((t,k)=>t+total(k),0);return done?`${done} of ${all} done`:`${all} classes`},ready=['morse','nato','braille'];
+ const tally=PANES_OF=>{const m=PANES_OF.map(p=>p[0]),done=m.reduce((t,k)=>t+me[k].length,0),all=m.reduce((t,k)=>t+total(k),0);return done?`${done} of ${all} done`:`${all} classes`},ready=['morse','nato','braille','auslan'];
  app.innerHTML=`<div class="home"><h1><button class="brand" id="again" aria-label="Poppycock. Play the opening again">${LOGO}Poppycock</button></h1><ul class="codes">${LANGS.map(([n,f,e,art],i)=>{const k=ready[i],t=k?'button':'div';return`<li><${t} class="code" ${k?`data-go="${k}"${i?'':' id="open"'}`:''} style="--f:${f};--e:${e}"><span><h2>${n}</h2><p>${k?tally(PANES[k]):'Soon'}</p></span><svg viewBox="12 14 94 92" aria-hidden="true" stroke="#a8134c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${art}</svg></${t}></li>`}).join('')}</ul></div>`;
  el('again').onclick=()=>{wake();splash()};
  for(const b of app.querySelectorAll('[data-go]'))b.onclick=()=>go(b.dataset.go);
@@ -275,9 +295,9 @@ const RARE=[['#3f74e0','#6391ea','#fff'],['#a8134c','#c23a6d','#fff']];
 const CORNER=['0 0','100% 0','100% 100%','0 100%'];
 /* colours and corners are picked from the class number, so a finished tile never changes */
 const dye=m=>{const [a,b,t]=m%14===8?RARE[0]:m%14===1&&m>1?RARE[1]:PAIRS[(m*5+(m/6|0)*4)%7];return`--a:${a};--b:${b};--t:${t};--at:${CORNER[(m*7+(m/4|0))%4]}`};
-const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7','Real life':'#cfe3ae','Shortcuts':'#cfe3ae','Open prompts':'#ffd94d'};
-const PANES={morse:[['send','key','Send'],['listen','ear','Listen'],['chat','chat','Chat']],nato:[['say','call','Say'],['hear','ear','Listen'],['call','chat','Chat']],braille:[['write','pen','Write'],['read','eye','Read'],['note','chat','Chat']]};
-const TITLE={morse:'Morse Code',nato:'NATO Alphabet',braille:'Braille'};
+const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7','Real life':'#cfe3ae','Shortcuts':'#cfe3ae','First signs':'#ffe88f','Numbers':'#d3ebfb','Fingerspelling':'#ffd0bf','Everyday words':'#cfe3ae','Questions':'#d9ccf7','Open prompts':'#ffd94d'};
+const PANES={morse:[['send','key','Send'],['listen','ear','Listen'],['chat','chat','Chat']],nato:[['say','call','Say'],['hear','ear','Listen'],['call','chat','Chat']],braille:[['write','pen','Write'],['read','eye','Read'],['note','chat','Chat']],auslan:[['watch','eye','Watch'],['sign','hand','Sign']]};
+const TITLE={morse:'Morse Code',nato:'NATO Alphabet',braille:'Braille',auslan:'Auslan'};
 const svgI=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`;
 function classes(code){
  const slot=SLOT[code],pane=me[slot];
@@ -824,10 +844,72 @@ function braille(mode,n){
  knobs('braille');begin();
 }
 
+/* ---------- Auslan ---------- */
+const MEDIA='https://media.auslan.org.au/',PAGE='https://auslan.org.au/dictionary/words/';
+/* Watch: see the sign, say what it means. Sign: see the word, sign it to yourself, then check against the clip.
+   The camera is only a mirror: nothing is recorded, kept or sent. */
+function auslan(mode,n){
+ const les=lesson(mode,n),SG=mode==='sign',queue=les.ex.slice();let i=0,locked=false,moveT,cam=null,gone=false,shown=false;
+ app.innerHTML=`<div class="class auslan${SG?' signing':''}">${header(n,SG?'Sign':'Watch',les.st)}
+ <div class="dots" id="dots" role="img"></div><p class="ask" id="ask" role="status"></p><p class="big" id="big"></p>
+ <div class="screens"><figure class="clip" id="clip"></figure>${SG?'<div class="mirror" id="mirror"></div>':''}</div>
+ <div class="answer" id="answer"></div>
+ <div class="row foot"><a class="credit" id="credit" target="_blank" rel="noopener">Clip: Auslan Signbank, CC BY-NC-ND 4.0</a>${rb('skip','skip','Skip')}</div></div>`;
+ const ex=()=>queue[i],say=t=>{el('ask').textContent=t},rate=()=>[.5,.75,1][me.speed];
+ const video=()=>{
+  const e=ex(),v=document.createElement('video'),box=el('clip');Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true,preload:'auto',src:MEDIA+e.clip});
+  v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('aria-label',e.k==='pick'?'A sign to name':`The sign for ${e.t}`);
+  v.defaultPlaybackRate=v.playbackRate=rate();box.className='clip wait';box.replaceChildren(v);
+  v.onplaying=()=>{box.className='clip'};v.onloadeddata=()=>v.play().catch(()=>{box.className='clip tap'});
+  v.onclick=()=>{if(v.paused)v.play().catch(()=>{});else{v.currentTime=0}};
+  v.onerror=()=>{if(gone||ex()!==e)return;box.className='clip lost';box.innerHTML='<p>This clip won’t load.</p><button class="link" id="retry">Try again</button>';el('retry').onclick=video};
+ };
+ const hide=()=>{el('clip').className='clip hidden';el('clip').innerHTML='<p>Sign it first</p>'};
+ /* fetch the next clip early so there is no wait */
+ const ahead=()=>{const e=queue[i+1];if(e&&e.clip!==ex().clip){const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=MEDIA+e.clip}};
+ const btn=(id,t,c='go')=>`<button class="${c}" id="${id}">${t}</button>`;
+ function draw(){
+  const e=ex();shown=false;locked=false;
+  el('dots').innerHTML=queue.map((_,j)=>`<b class="${j<i?'past':j===i?'on':''}"></b>`).join('');el('dots').setAttribute('aria-label',`Part ${i+1} of ${queue.length}`);
+  el('credit').href=PAGE+e.page;el('big').textContent=e.k==='pick'?'':e.t;
+  if(e.k==='meet'){video();say(SG?'Copy this sign':'This is the sign for');el('answer').innerHTML=btn('ok','Got it');el('ok').onclick=go1}
+  else if(e.k==='pick'){video();say('What does this mean?');el('answer').innerHTML=`<div class="four">${e.opts.map(o=>`<button data-o="${o}">${o}</button>`).join('')}</div>`}
+  else{hide();say('Sign this');el('answer').innerHTML=btn('ok','Show me the sign');el('ok').onclick=reveal}
+  ahead();
+ }
+ function reveal(){
+  shown=true;video();say('Did yours match?');el('answer').innerHTML=`<div class="pair">${btn('more','Not yet','next')}${btn('ok','Yes')}</div>`;
+  el('ok').onclick=go1;el('more').onclick=()=>{const e=ex();if(queue.filter(x=>x.k==='do'&&x.t===e.t).length<4)queue.push(e);go1()};
+ }
+ function go1(){clearTimeout(moveT);if(++i<queue.length)draw();else{off();leave=()=>{};finished(mode,les)}}
+ el('answer').addEventListener('click',e=>{
+  const b=e.target.closest('[data-o]');if(!b||b.disabled||locked)return;
+  if(b.dataset.o===ex().t){b.classList.add('yes');say(`Yes, ${ex().t}.`);locked=true;moveT=setTimeout(go1,420)}else{b.disabled=true;nudge(b);say(`Not ${b.dataset.o}. Watch it again.`)}
+ });
+ /* camera */
+ const camOff=()=>{cam?.getTracks().forEach(t=>t.stop());cam=null};
+ function mirrorOff(t='Use your camera as a mirror. Nothing is recorded.'){if(!el('mirror'))return;el('mirror').innerHTML=`<p>${t}</p>${btn('cam','Turn on camera','next')}`;el('cam').onclick=mirrorOn}
+ async function mirrorOn(){
+  try{const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});
+   if(gone){s.getTracks().forEach(t=>t.stop());return}
+   cam=s;const v=document.createElement('video');Object.assign(v,{muted:true,autoplay:true,playsInline:true,srcObject:s});v.setAttribute('playsinline','');v.setAttribute('aria-label','You, in the mirror. Tap to turn the camera off.');v.onclick=()=>{camOff();mirrorOff()};el('mirror').replaceChildren(v);v.play().catch(()=>{});
+  }catch{if(!gone)mirrorOff('The camera is off. You can still sign along without it.')}
+ }
+ if(SG)mirrorOff();
+ const kd=e=>{if(/^[1-4]$/.test(e.key)&&ex().k==='pick')app.querySelectorAll('[data-o]')[e.key-1]?.click()};
+ const away=()=>{if(document.hidden&&cam){camOff();mirrorOff()}};
+ addEventListener('keydown',kd);document.addEventListener('visibilitychange',away);
+ const off=()=>{gone=true;clearTimeout(moveT);camOff();removeEventListener('keydown',kd);document.removeEventListener('visibilitychange',away)};leave=off;
+ knobs('auslan');const step=el('speed').onclick;el('speed').onclick=()=>{step();const v=el('clip').querySelector('video');if(v)v.playbackRate=v.defaultPlaybackRate=rate()};
+ el('snd').hidden=true;
+ el('help').setAttribute('aria-label','Show the answer');el('help').onclick=()=>{if(locked)return;if(ex().k==='do'){if(!shown)reveal()}else say(`This is the sign for ${ex().t}.`)};
+ el('skip').onclick=go1;draw();
+}
+
 function route(){
  leave();leave=()=>{};
- const h=location.hash.slice(1),m=/^(send|listen|chat|say|hear|call|write|read|note)-(\d+)$/.exec(h);
- if(m&&+m[2]>=1&&+m[2]<=total(m[1])){const code=codeOf(m[1]),slot=SLOT[code];if(me[slot]!==m[1]){me[slot]=m[1];save()}(m[1]==='chat'||m[1]==='call'||m[1]==='note'?talk:code==='nato'?ring:code==='braille'?braille:klass)(m[1],+m[2])}else if(PANES[h])classes(h);else languages();
+ const h=location.hash.slice(1),m=/^(send|listen|chat|say|hear|call|write|read|note|watch|sign)-(\d+)$/.exec(h);
+ if(m&&+m[2]>=1&&+m[2]<=total(m[1])){const code=codeOf(m[1]),slot=SLOT[code];if(me[slot]!==m[1]){me[slot]=m[1];save()}(m[1]==='chat'||m[1]==='call'||m[1]==='note'?talk:code==='nato'?ring:code==='braille'?braille:code==='auslan'?auslan:klass)(m[1],+m[2])}else if(PANES[h])classes(h);else languages();
  scrollTo(0,0);
 }
 addEventListener('hashchange',()=>{shut();route()});

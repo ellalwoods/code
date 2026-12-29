@@ -247,3 +247,19 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 #chart .cell{width:20px;height:30px;flex:none}.chart ul:has(.cell){row-gap:14px}#chart .wide{font-size:17px}#chart .wide{width:38px}#chart small{font-size:15px}
 @media(max-height:720px){.btile{padding:5px 0 6px;gap:3px}.btile>span{height:22px}.stage{margin-top:8px}.answer{margin-top:14px;gap:10px}.braille .foot{margin-top:8px}.braille.chat .note,.braille.chat .note.card{flex-basis:62px}.next{margin-top:8px;min-height:42px}.meets{font-size:38px}.four button{min-height:60px}}
 @media(prefers-reduced-motion:reduce){.plop{animation:none}}
+
+/* Auslan */
+.tabs:has(button:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+.auslan #snd[hidden]{display:none}
+.big{text-align:center;font:700 34px/1.1 var(--fd);min-height:38px;margin:2px 0 0}.big:empty{min-height:0}
+.screens{flex:1 1 200px;min-height:0;display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.clip,.mirror{margin:0;flex:1 1 0;min-height:0;border:3px solid var(--ink);border-radius:20px;background:#fffdf8;box-shadow:0 5px 0 var(--drop);overflow:hidden;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:0}
+.clip video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fffdf8}.mirror video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.clip p,.mirror p{margin:0;padding:0 18px;font-size:17px;line-height:1.3}.clip.hidden{background:var(--sky);font-weight:600}
+.clip.wait::after{content:"Loading";position:absolute;inset:auto 0 12px;font-weight:600}.clip.tap::after{content:"Tap to play";position:absolute;inset:auto 0 12px;font-weight:600;pointer-events:none}
+.mirror .next{margin:0;width:auto;padding:0 20px}
+.auslan .answer{margin-top:16px}.auslan .four button{min-height:60px;font-size:20px;padding:4px 6px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}.pair .next{margin:0;width:100%}.pair .go{width:100%}
+.auslan .foot{margin-top:10px}.credit{flex:1;font-size:13px;line-height:1.3;color:inherit}
+@media(max-height:720px){.big{font-size:28px;min-height:31px}.screens{gap:9px;margin-top:8px}.auslan .answer{margin-top:11px}.auslan .four button{min-height:50px}.auslan .foot{margin-top:6px}}
+@media(min-width:700px){.screens{flex-direction:row}}

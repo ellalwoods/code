@@ -1,6 +1,6 @@
 # Poppycock
 
-An app for learning codes, one short class at a time. Morse, NATO and Braille are ready; Auslan is a placeholder.
+An app for learning codes, one short class at a time. Morse, NATO, Braille and Auslan (Watch and Sign) are ready.
 
 It is a plain web app with no build step. It installs to a phone's home screen and works offline.
 
@@ -8,6 +8,7 @@ It is a plain web app with no build step. It installs to a phone's home screen a
 - `chat.js`: what Poppy asks in the Chat pane. Add prompts here.
 - `nato.js`: NATO words, wrong answers and prompts.
 - `braille.js`: Unified English Braille cells, shortcuts, practice text, prompts, and the stylus and machine drawings.
+- `auslan.js`: which Auslan Signbank clip goes with each word. Clips play unaltered from https://auslan.org.au (CC BY-NC-ND 4.0) and need a connection; they are not copied here.
 - `words.js`: dictionary for spotting typos in Chat, from SCOWL (`words-licence.txt`).
 - `sw.js`: keeps an offline copy. Add any new file to its `FILES` list and raise the version in `CACHE`.
 - `manifest.webmanifest`, `icon*`: name, colours and icons used when installed.
