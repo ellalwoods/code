@@ -191,7 +191,7 @@ function klass(mode,n){
  let keep=false,keepT;
  /* a finished letter stays on the paper for a moment, but never holds up the next one */
  const fresh=()=>{clearTimeout(keepT);keep=false};
- let inkAt=0,inkRaf=0,inkW=0,demo=false,col0=0,U=12,X0=0;
+ let inkAt=0,inkRaf=0,demo=false,col0=0,U=12,X0=0;
  const span=p=>[...p].reduce((w,c)=>w+(c==='-'?3:1)+1,-1);
  const guideNow=()=>ex().k==='hear'?(shown&&ex().t.length===1?MORSE[ex().t]:''):(ex().k==='meet'||shown)&&!locked?target():'';
  const colOf=(p,j)=>col0+(j?span(p.slice(0,j))+1:0);
@@ -209,17 +209,13 @@ function klass(mode,n){
   f.style.left=X0+colOf(cur+'.',j)*U+'px';tape.append(f);inkAt=performance.now();
   const step=()=>{
    const ms=performance.now()-inkAt;
-   /* the ink moves one square per beat; inside a dot outline it waits, then spills over into a dash */
-   inkW=dot?(ms<u*2?Math.min(1,ms/u):1+2*Math.min(1,(ms-u*2)/u)):Math.min(3,ms/u);
-   inkW=Math.max(inkW*U,2);f.style.width=inkW+'px';f.style.height=Math.min(inkW,U)+'px';
-   if(ms<u*3)inkRaf=requestAnimationFrame(step);
+   /* a dot is there the moment the key goes down; hold on and it draws out into a line, complete just as it counts as a dash */
+   const from=dot?u*2:u,over=dot?u*.6:u;
+   f.style.width=U*(1+2*Math.min(1,Math.max(0,(ms-from)/over)))+'px';
+   if(ms<from+over)inkRaf=requestAnimationFrame(step);
   };step();
  };
- /* on release the ink settles to exactly one square or three */
- const settle=c=>{
-  const w=inkW;cur+=c;strip();const f=[...tape.querySelectorAll('i')].pop();
-  if(f&&w&&!matchMedia('(prefers-reduced-motion:reduce)').matches)f.animate([{width:w+'px',height:Math.min(w,U)+'px'},{width:f.style.width,height:U+'px'}],{duration:60,easing:'ease-out'});
- };
+ const settle=c=>{cur+=c;strip()};
  const press=on=>{key.classList.toggle('down',on);tone(on)};
  const stopAll=()=>{run++;fresh();clearTimeout(commitT);clearTimeout(labelT);clearTimeout(moveT);isDown=false;demo=false;cancelAnimationFrame(inkRaf);press(false)};
 
@@ -272,7 +268,7 @@ function klass(mode,n){
   }
   pos++;if(t[pos]===' ')pos++;
   shown=false;keep=true;
-  if(pos>=t.length){locked=true;cur=code;later(350);paint();say(ex().k==='meet'?`That is ${nm(ch)}.`:'Sent.')}else{paint();say(HOW);keepT=setTimeout(()=>{fresh();strip()},180)}
+  if(pos>=t.length){locked=true;cur=code;later(120);paint();say(ex().k==='meet'?`That is ${nm(ch)}.`:'Sent.')}else{paint();say(HOW);keepT=setTimeout(()=>{fresh();strip()},180)}
  }
  function down(){
   if(i>=les.ex.length)return;wake();

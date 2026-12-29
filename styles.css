@@ -57,7 +57,7 @@ button.code:active{transform:translateY(4px);box-shadow:inset 0 -6px 0 var(--e),
 .rack{flex:1.1 1 104px;display:flex;flex-direction:column;justify-content:center;padding:10px 0 12px}
 .caps{--c:96px;display:flex;justify-content:center;align-items:flex-end;gap:calc(var(--c)*.14);padding:0 calc(var(--c)*.12);margin:auto auto 0;max-width:100%}
 .cap{width:var(--c);height:var(--c);flex:0 1 auto;border-radius:calc(var(--c)*.15);background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:inset 0 calc(var(--c)*-.05) 0 #f3bfd0,3px 1px 0 var(--drop);display:grid;place-items:center;font-size:calc(var(--c)*.5);font-weight:600;line-height:1}
-.cap.on{background:var(--yellow);box-shadow:inset 0 calc(var(--c)*-.09) 0 var(--shade),0 0 0 4px var(--pale);position:relative;transform:translateY(-6px)}
+.cap.on{background:var(--yellow);box-shadow:inset 0 calc(var(--c)*-.05) 0 var(--shade),0 0 0 4px var(--pale)}
 .cap.ok{background:var(--sky);box-shadow:inset 0 calc(var(--c)*-.05) 0 #7fbce3,3px 1px 0 var(--drop)}
 .cap.no{opacity:.4}
 button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
@@ -144,7 +144,7 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 .tape b,.tape i{position:absolute;top:50%;transform:translateY(-50%);height:var(--u);min-width:0;border-radius:calc(var(--u)/2);display:block}
 .tape b{border:2.5px solid var(--poppy)}.tape i{background:var(--poppy)}
 .tape .rule{position:absolute;inset:0 auto 0 0;pointer-events:none;background:repeating-linear-gradient(90deg,#f3bfd0 0 1.5px,transparent 1.5px var(--u)) 0 0/100% 7px no-repeat,repeating-linear-gradient(90deg,#f3bfd0 0 1.5px,transparent 1.5px var(--u)) 0 100%/100% 7px no-repeat}
-.cap{display:block;padding:0 0 calc(var(--c)*.05)}.cap.on{padding-bottom:calc(var(--c)*.09)}
+.cap{display:block;padding:0 0 calc(var(--c)*.05)}
 .cap svg{width:100%;height:100%;overflow:visible}
 .opts .cap{display:grid;padding:8px 8px 11px}
 /* listening: Poppy barks the code */
