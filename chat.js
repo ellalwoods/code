@@ -2,11 +2,12 @@
    q     what Poppy says
    from  words already on the paper, for you to finish
    ok    optional rule, given your answer (s) and the Morse table (M)
+   spell whether Poppy flags words she doesn't know. A ~ in front of a prompt turns that off, for names and made-up words.
    A level's own rule is `fits`, and `miss` is what Poppy says when an answer breaks it.
    `per` is how many prompts make a class. */
 const CHAT = (() => {
   const S = s => s.split('|');
-  const open = s => S(s).map(q => ({ q }));
+  const open = s => S(s).map(q => q[0] === '~' ? { q: q.slice(1), spell: false } : { q });
   const finish = s => S(s).map(from => ({ q: 'Finish it however you like.', from }));
   /* deal one from each pile in turn, so every class has a mix */
   const mix = (...piles) => piles[0].flatMap((_, i) => piles.map(p => p[i]));
@@ -15,7 +16,7 @@ const CHAT = (() => {
 
   return [
     { part: 'Letters', name: 'Pick a letter', eg: 'Any letter in POPPY', per: 4, max: 1, fits: s => /^[A-Z]$/.test(s), miss: 'Just one letter for this one.',
-      asks: mix(
+      spell: false, asks: mix(
         S('POPPY|TEA|MAIN|DUCK|WHALE|FROG|VIOLET|JAM|QUIZ|ZEBRA').map(w => ({ q: `Any letter in ${w}`, ok: s => w.includes(s) })),
         open('The first letter of your name|Your favourite letter|The last letter of your name|The first letter of your street|A letter you find easy|The first letter of a friend’s name|A letter you keep forgetting|The first letter of what you last ate|The first letter of today|The first letter of where you live'),
         [
@@ -34,34 +35,34 @@ const CHAT = (() => {
         ]) },
 
     { part: 'Letters', name: 'Pick a pair', eg: 'Your initials', per: 4, max: 2, fits: s => /^[A-Z]{2}$/.test(s), miss: 'Two letters for this one.',
-      asks: mix(
+      spell: false, asks: mix(
         open('Your initials|The first two letters of your name|A friend’s initials|The last two letters of your name|The first two letters of your town|Two letters you like together|The first two letters of today|Someone famous, just their initials'),
         S('STATION|GARDEN|PLANET|ORANGE|WINTER|MARKET|CASTLE|BISCUIT').map(w => ({ q: `Any two letters from ${w}`, ok: s => [...s].every(c => w.includes(c)) })),
-        S('CA|ST|BL|MO|TR|HO|WI|FL').map(from => ({ q: 'Finish the word with two letters.', from, join: true })),
+        S('CA|ST|BL|MO|TR|HO|WI|FL').map(from => ({ q: 'Finish the word with two letters.', from, join: true, spell: true })),
         [
           { q: 'Two vowels', ok: s => /^[AEIOU]{2}$/.test(s) }, { q: 'The same letter twice', ok: s => s[0] === s[1] },
-          { q: 'A letter and the one after it', ok: s => s.charCodeAt(1) - s.charCodeAt(0) === 1 }, { q: 'A two-letter word that starts with A', ok: s => s[0] === 'A' },
-          { q: 'A two-letter word that ends in O', ok: s => s[1] === 'O' }, { q: 'An all-dots letter, then an all-dashes letter', ok: (s, M) => !M[s[0]].includes('-') && !M[s[1]].includes('.') },
+          { q: 'A letter and the one after it', ok: s => s.charCodeAt(1) - s.charCodeAt(0) === 1 }, { q: 'A two-letter word that starts with A', spell: true, ok: s => s[0] === 'A' },
+          { q: 'A two-letter word that ends in O', spell: true, ok: s => s[1] === 'O' }, { q: 'An all-dots letter, then an all-dashes letter', ok: (s, M) => !M[s[0]].includes('-') && !M[s[1]].includes('.') },
           { q: 'A vowel, then any letter', ok: s => /^[AEIOU]/.test(s) }, { q: 'Any letter, then a vowel', ok: s => /[AEIOU]$/.test(s) }
         ]) },
 
     { part: 'Letters', name: 'Pick three', eg: 'A three-letter animal', per: 4, max: 3, fits: s => /^[A-Z]{3}$/.test(s), miss: 'Three letters for this one.',
       asks: mix(
-        open('A three-letter animal|Three letters you can wear|A three-letter part of the body|Three letters you find in a kitchen|A three-letter way to travel|Three letters you can eat|Something in the sky, in three letters|A name with three letters'),
+        open('A three-letter animal|Three letters you can wear|A three-letter part of the body|Three letters you find in a kitchen|A three-letter way to travel|Three letters you can eat|Something in the sky, in three letters|~A name with three letters'),
         S('AT|IN|UG|OT|EN|AP|IT|AY').map(e => ({ q: `A three-letter word ending in ${e}`, ok: s => s.endsWith(e) })),
         S('BUT|WIN|CAR|GAR|KIT|ROC|PEN|MAR').map(from => ({ q: 'Finish the word with three letters.', from, join: true })),
         S('B|S|C|T|M|P|H|D').map(a => ({ q: `A three-letter word starting with ${a}`, ok: s => s[0] === a }))) },
 
     { part: 'Words', name: 'Any word', eg: 'Name an animal', per: 4, fits: s => /^[A-Z]{2,}$/.test(s), miss: 'One whole word for this one.',
       asks: mix(
-        open('Name an animal|What’s your favourite snack?|Name a colour|What’s in your bag?|Name a fruit|What’s the weather doing?|Name something soft|What do you drink in the morning?|Name a dog|Name something in the sea|What’s for dinner?|Name a flower|Name something loud|What’s on your feet?|Name something round'),
-        open('Name a country|How are you feeling?|Name something you can hear|Name something green|Name a sport|Name a job|Name a month|What makes you laugh?|Name something tiny|Name a game|Name something old|Name a drink|Name something cold|Name a bird|Name a vegetable'),
-        open('Describe Poppy in a word|Where would you rather be?|Name a song in one word|Describe today in a word|What do you collect?|Name something in a park|What’s your favourite smell?|Name something you lose a lot|Name a cake|Describe your best friend in a word|What would you save from a fire?|Name something that flies|What’s your favourite room?|Name something you can climb|Make up a word'),
+        open('Name an animal|What’s your favourite snack?|Name a colour|What’s in your bag?|Name a fruit|What’s the weather doing?|Name something soft|What do you drink in the morning?|~Name a dog|Name something in the sea|What’s for dinner?|Name a flower|Name something loud|What’s on your feet?|Name something round'),
+        open('~Name a country|How are you feeling?|Name something you can hear|Name something green|Name a sport|Name a job|Name a month|What makes you laugh?|Name something tiny|Name a game|Name something old|Name a drink|Name something cold|Name a bird|Name a vegetable'),
+        open('Describe Poppy in a word|Where would you rather be?|~Name a song in one word|Describe today in a word|What do you collect?|Name something in a park|What’s your favourite smell?|Name something you lose a lot|Name a cake|Describe your best friend in a word|What would you save from a fire?|Name something that flies|What’s your favourite room?|Name something you can climb|~Make up a word'),
         S('DOG|RAIN|CAKE|BOAT|SNOW|LAMP|BEACH|TRAIN|FROG|STAR|PLUM|CLOUD|SPOON|HAT|KITE').map(w => ({ q: `Word chain. I say ${w}. You say a word starting with ${w.at(-1)}.`, ok: s => s[0] === w.at(-1) }))) },
 
     { part: 'Words', name: 'A longer word', eg: 'Six letters or more', per: 3, fits: s => /^[A-Z]{6,}$/.test(s), miss: 'One word, with six letters or more.',
       asks: mix(
-        open('A long word for an animal|A place you’d like to go|Something you find in a kitchen|A long word for happy|Something you’d pack for a trip|A person’s name|Something in the garden|A long word for bad weather|Something you can cook|A musical instrument|Something in a library|A long word you love the sound of'),
+        open('A long word for an animal|~A place you’d like to go|Something you find in a kitchen|A long word for happy|Something you’d pack for a trip|~A person’s name|Something in the garden|A long word for bad weather|Something you can cook|A musical instrument|Something in a library|A long word you love the sound of'),
         open('Something you’d find in a museum|A long word for tired|Something with wheels|A subject at school|Something you’d see from a train|A long word for big|Something you’d give as a present|A kind of building|Something sticky|A person’s job|Something you’d find in a shed|The longest word you dare'),
         S('S|C|P|M|B|T|R|H|D|F|G|W').map(a => ({ q: `A long word starting with ${a}`, ok: s => s[0] === a }))) },
 
@@ -82,7 +83,7 @@ const CHAT = (() => {
       asks: mix(
         finish('I WANT A|ON THE WAY HOME I SAW|MY FAVOURITE DAY IS|DO NOT FORGET THE|I AM VERY GOOD AT|IN THE BOX THERE WAS|TONIGHT I WILL|THE BEST CAKE IS|I ONCE MET|UNDER THE BED IS|IF I HAD A BOAT|THE DOG ATE MY|IT SMELLS LIKE|I CANNOT FIND MY|NEXT YEAR I WILL'),
         finish('MEET ME AT|PLEASE BRING|THE SECRET IS|I AM SCARED OF|IT IS TIME TO|MY HOUSE IS|LAST NIGHT I DREAMT OF|POPPY WANTS|NEVER TRUST A|I WOULD LIKE TO THANK|THE MOON LOOKS LIKE|ALL I NEED IS|BEHIND THE DOOR WAS|WE SHOULD GO TO|I LAUGHED WHEN'),
-        open('Say good morning your own way|Say goodbye without saying goodbye|Name a boat|Say sorry for eating the last biscuit|Name your band|Cheer someone up|Tell Poppy to drop the sock|Name a racehorse|Give a compliment|Say you’re running late|Write a sign for your door|Name a cafe for dogs|Say thank you for a jumper|Warn someone about a goose|Give your day a title').map(a => ({ ...a, ok: s => count(s) > 1, miss: 'Two words or more for this one.' }))) },
+        open('Say good morning your own way|Say goodbye without saying goodbye|~Name a boat|Say sorry for eating the last biscuit|~Name your band|Cheer someone up|Tell Poppy to drop the sock|~Name a racehorse|Give a compliment|Say you’re running late|Write a sign for your door|~Name a cafe for dogs|Say thank you for a jumper|Warn someone about a goose|Give your day a title').map(a => ({ ...a, ok: s => count(s) > 1, miss: 'Two words or more for this one.' }))) },
 
     { part: 'Sentences', name: 'Answer me', eg: 'What did you do today?', per: 2, space: true, fits: s => count(s) > 2, miss: 'Three words or more for this one.',
       asks: mix(

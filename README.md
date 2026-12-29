@@ -6,6 +6,7 @@ It is a plain web app with no build step. It installs to a phone's home screen a
 
 - `index.html`, `styles.css`, `app.js`: the app. Course content and levels are at the top of `app.js`.
 - `chat.js`: what Poppy asks in the Chat pane. Add prompts here.
+- `words.js`: dictionary for spotting typos in Chat, from SCOWL (`words-licence.txt`).
 - `sw.js`: keeps an offline copy. Add any new file to its `FILES` list and raise the version in `CACHE`.
 - `manifest.webmanifest`, `icon*`: name, colours and icons used when installed.
 - `fonts/`: DynaPuff and Gabarito, under the SIL Open Font License.

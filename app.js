@@ -60,9 +60,10 @@ function lesson(mode,n){
 
 /* ---------- saved state ---------- */
 const SAVE='learn-codes-v1';
-let me={send:[],listen:[],chat:[],draft:null,pane:'send',speed:0,mute:false};
+let me={send:[],listen:[],chat:[],draft:null,words:[],pane:'send',speed:0,mute:false};
 try{me={...me,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 if(!['send','listen','chat'].includes(me.pane))me.pane='chat';
+if(!Array.isArray(me.words))me.words=[];
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(me))}catch{}};
 const next=mode=>{const d=new Set(me[mode]);let n=1;while(n<total(mode)&&d.has(n))n++;return n};
 const SPEED=[['Slow',120],['Medium',90],['Fast',60]];
@@ -338,10 +339,30 @@ function klass(mode,n){
 
 /* Chat: Poppy asks, you tap whatever you like. The app cannot know what is coming, so your own pause ends each letter. */
 const CHART=`<dialog id="chart" aria-label="The whole code"><div class="chart"><div class="row"><h2>The code</h2><i></i>${rb('shut','shut','Close')}</div><ul>${Object.entries(MORSE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||/\d/.test(b)-/\d/.test(a)||(a<b?-1:1)).map(([c,m])=>`<li><b>${c}</b><span role="img" aria-label="${[...m].map(x=>x==='.'?'dot':'dash').join(', ')}">${[...m].map(x=>`<i class="${x==='-'?'d':''}"></i>`).join('')}</span></li>`).join('')}</ul></div></dialog>`;
+/* spelling: the dictionary is big, so it only loads when a Chat class opens. Until then nothing is flagged. */
+let dict=null,asked=false;
+function learnWords(){
+ if(asked)return;asked=true;const s=document.createElement('script');s.src='words.js';
+ s.onload=()=>{dict=new Map();WORDS.forEach((t,i)=>{for(const w of t.split(' '))dict.set(w,i)})};s.onerror=()=>{asked=false;s.remove()};document.head.append(s);
+}
+const known=w=>!dict||dict.has(w)||w==='A'||w==='I'||w==='O'||me.words.includes(w);
+const RUDE=/FUCK|SHIT|CUNT|NIGG|FAG|WANK|SLUT|WHORE|BITCH|TWAT|PRICK|BOLLOCK|COCK(?!A)|PISS|ARSE|^ASS|RAPE|RAPIST|SPIC|KIKE|CHINK|COON|TITS?$|DICK|CRAP|BASTARD/;
+/* The nearest words she knows, best first. Slips of the key come first: a pause in the wrong place, or one mark wrong. Then ordinary typos. */
+function guess(w){
+ const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ',near=new Map(),add=(x,c)=>{if(x!==w&&dict.has(x)&&!RUDE.test(x)){const s=c+dict.get(x)*1.2;if(!(near.get(x)<=s))near.set(x,s)}};
+ const slip=(a,b)=>{const x=MORSE[a],y=MORSE[b];if(x.length===y.length)return[...x].filter((c,i)=>c!==y[i]).length===1;const [s,l]=x.length<y.length?[x,y]:[y,x];return l.length-s.length===1&&[...l].some((_,i)=>l.slice(0,i)+l.slice(i+1)===s)};
+ for(let i=0;i<=w.length;i++){
+  const a=w.slice(0,i),b=w.slice(i);
+  for(const c of AZ){add(a+c+b,c===a.at(-1)||c==='U'&&/O$/.test(a)&&b[0]==='R'?.4:2.5);if(b){add(a+c+b.slice(1),slip(c,b[0])?1:3);for(const d of AZ)if(MORSE[c]+MORSE[d]===MORSE[b[0]])add(a+c+d+b.slice(1),.5)}}
+  if(b)add(a+b.slice(1),b[0]===a.at(-1)?.4:3);
+  if(b.length>1){add(a+b[1]+b[0]+b.slice(2),1.5);const m=BACK[MORSE[b[0]]+MORSE[b[1]]];if(m)add(a+m+b.slice(2),.5)}
+ }
+ return[...near].sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+}
 const YAY=['Yes!','Nice.','Good one.','Ha!','Lovely.','Woof.'];
 function talk(n){
  const les=lesson('chat',n),st=les.st,saved=me.draft?.n===n&&les.ex[me.draft.i]?me.draft:null;
- let i=saved?saved.i:0,text=saved?saved.text:'',cur='',last='',tried=null,isDown=false,t0=0,raf=0,run=0,commitT,yapT,U=12,X0=0;
+ let i=saved?saved.i:0,text=saved?saved.text:'',cur='',last='',tried=null,doubt='',isDown=false,t0=0,raf=0,run=0,commitT,yapT,U=12,X0=0;
  app.innerHTML=`<div class="class chat">${header(n,'Chat',st)}
  ${st.per>1?'<div class="dots" id="dots" role="img"></div>':''}
  <div class="asks"><div class="poppy" id="dog"><svg viewBox="6 34 192 178" aria-hidden="true">${DOG}</svg></div><p class="bubble" id="ask"></p></div>
@@ -349,7 +370,8 @@ function talk(n){
  <button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash, pause to finish a letter. The space bar works too.">${KEY}</button>
  <p class="say" id="say" role="status"></p>
  <div class="row foot">${rb('hear','play','Hear your message')}${rb('rub','rub','Rub out the last letter')}${st.space?rb('gap','space','Add a space'):''}<button class="go" id="send"></button></div>${CHART}</div>`;
- const key=el('key'),tape=el('tape'),note=el('note'),chart=el('chart'),ex=()=>les.ex[i],say=t=>el('say').textContent=t;
+ const key=el('key'),tape=el('tape'),note=el('note'),chart=el('chart'),ex=()=>les.ex[i],say=t=>{el('say').textContent=t};
+ learnWords();
  const HOW='Tap your answer. Pause to finish a letter.';
  const span=p=>[...p].reduce((w,c)=>w+(c==='-'?3:1)+1,-1);
  const strip=()=>{
@@ -365,13 +387,13 @@ function talk(n){
  const press=on=>{key.classList.toggle('down',on);tone(on)};
  const write=()=>{
   const from=ex().from||'',len=from.length+text.length;note.style.setProperty('--fs',(len<9?42:len<22?30:21)+'px');
-  note.innerHTML=(from?`<span class="given">${from}${ex().join?'':' '}</span>`:'')+text+'<i class="caret"></i>'+(st.free?`<span class="stamp">${LOGO}</span>`:'');note.scrollTop=note.scrollHeight;
+  note.innerHTML=(st.free?`<span class="stamp">${LOGO}</span>`:'')+(from?`<span class="given">${from}${ex().join?'':' '}</span>`:'')+(doubt?text.replace(new RegExp('(?<![A-Z0-9])'+doubt+'(?![A-Z0-9])'),'<u>$&</u>'):text)+'<i class="caret"></i>';note.scrollTop=note.scrollHeight;
   el('send').textContent=text.trim()?'Send':'Skip';el('hear').disabled=el('rub').disabled=!text;
  };
- const change=t=>{text=t;tried=null;me.draft=t?{n,i,text:t}:null;save();write()};
+ const change=t=>{text=t;tried=null;doubt='';me.draft=t?{n,i,text:t}:null;save();write()};
  const halt=()=>{run++;clearTimeout(commitT);cancelAnimationFrame(raf);isDown=false;press(false)};
  function begin(){
-  cur=last='';tried=null;el('ask').textContent=ex().q;
+  cur=last='';tried=null;doubt='';el('ask').textContent=ex().q;
   if(st.per>1){el('dots').innerHTML=les.ex.map((_,j)=>`<b class="${j<i?'past':j===i?'on':''}"></b>`).join('');el('dots').setAttribute('aria-label',`Part ${i+1} of ${les.ex.length}`)}
   strip();write();
  }
@@ -401,9 +423,32 @@ function talk(n){
   }
   cur='';strip();
  }
+ /* the first word in the answer that Poppy doesn't know. Anything with a number in it is left alone. */
+ const odd=(a,s)=>{
+  if(!(a.spell??st.spell??true))return'';
+  if(a.join){const w=a.from+s;return known(w)?'':w}
+  return s.split(/[^A-Z0-9]+/).find(w=>w&&!/\d/.test(w)&&!known(w))||'';
+ };
+ function query(a,s,w){
+  tried=s;const fits=g=>(!a.join||g.startsWith(a.from)&&g.length===w.length)&&st.fits(a.join?g.slice(a.from.length):s.replace(w,g)),fixes=guess(w).filter(fits).filter((g,i)=>!i||dict.get(g)<3).slice(0,2);
+  doubt=a.join?'':w;write();note.querySelector('u')?.scrollIntoView({block:'nearest'});say(`I don’t know ${w}. ${fixes.length?'Did you mean':'Fix it, or keep it if it’s right.'}`);el('send').textContent='Keep it';
+  if(!fixes.length)return;
+  const box=document.createElement('span');box.className='fixes';
+  for(const g of fixes){
+   const b=document.createElement('button');b.className='fix';b.textContent=g+'?';box.append(b);
+   b.onclick=()=>{halt();change(a.join?g.slice(a.from.length):text.replace(new RegExp('(?<![A-Z0-9])'+w+'(?![A-Z0-9])'),g));say(`Changed to ${g}.`)};
+  }
+  el('say').append(box);
+ }
  function send(){
   commit();const a=ex(),s=text.trim().replace(/ +/g,' '),fits=st.fits(s);
   if(s&&tried!==s&&!(fits&&(!a.ok||a.ok(s,MORSE)))){tried=s;say(`${fits?a.miss||'That doesn’t quite fit.':st.miss} Change it, or Send again to move on.`);return}
+  if(s){
+   /* sent again without a change: it's a name, or meant that way, so she remembers it */
+   if(tried===s&&doubt&&!me.words.includes(doubt)){me.words.push(doubt);save()}
+   const w=tried===s&&!doubt?'':odd(a,s);
+   if(w&&!(tried===s&&a.join)){query(a,s,w);return}
+  }
   halt();me.draft=null;save();text='';
   if(++i<les.ex.length){
    begin();say(s?YAY[(n+i)%YAY.length]:HOW);
