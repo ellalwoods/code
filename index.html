@@ -6,7 +6,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="Poppycock">
-<meta name="claude:search" content="A working mockup of Poppycock, an app for learning codes. It opens with a short animation of a greyhound barking in Morse, then shows three big tiles: Morse, NATO and Braille. Morse has 1000 numbered classes that build a patchwork quilt, taken by holding a sky-blue telegraph key that beeps and draws ink on paper. Light pink, poppy and butter yellow. Also: Morse code trainer, splash screen prototype.">
+<meta name="claude:search" content="A working mockup of Poppycock, an app for learning codes. It opens with a greyhound barking in Morse, then shows three tiles: Morse, NATO and Braille. Morse has a sending pane with a telegraph key that prints dots and dashes, a listening pane where the greyhound barks the code, and a third pane to come. Each climbs eight levels from single letters to sentences. Light pink, poppy and butter yellow. Also: Morse code trainer.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DynaPuff:wght@500..700&family=Gabarito:wght@400..700&display=swap">
 <style>
@@ -77,10 +77,6 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 .tape{position:relative;flex:none;height:76px;margin:0 0 8px;display:flex;align-items:center;justify-content:center;gap:9px;background:linear-gradient(#fffdf8 88%,#f3d5de 88%);border:solid var(--ink);border-width:3px 0;box-shadow:0 6px 0 var(--drop)}
 .tape::before,.tape::after{content:"";position:absolute;top:-10px;bottom:-10px;width:26px;border:3px solid var(--ink);border-radius:6px;background:radial-gradient(circle at 50% 17px,var(--ink) 0 2px,var(--shade) 2px 4px,var(--ink) 4px 6px,transparent 6.500px),radial-gradient(circle at 50% calc(100% - 17px),var(--ink) 0 2px,var(--shade) 2px 4px,var(--ink) 4px 6px,transparent 6.500px),var(--gold)}
 .tape::before{left:0}.tape::after{right:0}
-.tape{justify-content:flex-start;padding:0 28px 0 38px;gap:6px}.tape.mid{justify-content:center}
-.tape b{flex:none;height:23px;min-width:23px;border-radius:12px;border:3px solid var(--poppy);display:flex;align-items:center}
-.tape .d{min-width:46px}.tape .free{border:0;min-width:0}
-.tape i{display:block;flex:none;border-radius:12px;background:var(--poppy)}
 .key{flex:2 1 170px;min-height:150px;max-height:330px;display:block;width:100%;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .key svg{width:100%;height:100%;pointer-events:none}
 .arm{transition:transform .05s}.down .arm{transform:translateY(7px)}
@@ -96,7 +92,7 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 .link{min-height:44px;padding:0 14px;text-decoration:underline;text-underline-offset:4px}
 @media(max-width:599px){.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 13px}.grid .n{font-size:17px}.grid .n:last-child{font-size:14px}}
 @media(min-width:760px){.codes{grid-template-rows:none;grid-template-columns:repeat(3,minmax(0,1fr));flex:0 1 460px;margin-block:auto}.code{grid-template-columns:none;align-items:end;padding:24px 24px 34px;min-height:340px}.code svg{width:auto;left:20px;right:20px;top:20px;bottom:auto;height:62%}}
-@media(max-height:720px){.row+.row{margin-top:10px}.ask{margin-top:8px}.tape{height:62px}.say{min-height:44px;font-size:17px}.class{padding-block:10px}}
+@media(max-height:720px){.key{min-height:112px;margin-top:4px}.rack{padding:4px 0 8px}.opts{gap:7px}.opts .cap{min-height:50px}.row+.row{margin-top:10px}.ask{margin-top:8px}.tape{height:62px}.say{min-height:44px;font-size:17px}.class{padding-block:10px}}
 @media(prefers-reduced-motion:reduce){.arm{transition:none}.shake{animation:none}}
 
 /* opening animation: the times below are Morse for P, dot dash dash dot, at a tenth of a second a beat */
@@ -130,6 +126,47 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 @keyframes bark{0%,15%,51%,87%,100%{transform:none}5%,93%{transform:rotate(-6deg)}24%,42%,60%,78%{transform:rotate(-9deg)}}
 @keyframes drop{to{transform:translateY(101%)}}
 @media(prefers-reduced-motion:reduce){#splash,#splash *{animation:none!important;opacity:1!important}}
+
+/* Morse: three panes, then a ladder of levels */
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:16px 0 18px}
+.tabs button{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:3px solid var(--ink);border-radius:20px;background:#fff;font-family:var(--fd);font-weight:700;font-size:17px;box-shadow:0 5px 0 var(--drop)}
+.tabs svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tabs [aria-selected=true]{background:var(--yellow);transform:translateY(4px);box-shadow:0 1px 0 var(--drop)}
+.tabs .later{border-style:dashed;box-shadow:none;background:none}.tabs .later[aria-selected=true]{background:var(--yellow);transform:none}
+.goon{width:100%;text-align:center}.goon small{display:block;font:500 15px/1.3 var(--fb)}
+.part{display:flex;align-items:center;gap:12px;margin:28px 0 12px;font:700 25px/1.1 var(--fd)}.part::after{content:"";flex:1;height:4px;border-radius:2px;background:var(--ink)}
+.lv{border:3px solid var(--ink);border-radius:22px;background:var(--f);margin:0 0 12px;overflow:hidden}
+.lv summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:0 12px;align-items:center;padding:12px 14px}
+.lv summary::-webkit-details-marker{display:none}
+.lv .no{width:50px;height:50px;border-radius:50%;border:3px solid var(--ink);background:#fff;display:grid;place-items:center;font:700 22px/1 var(--fd)}
+.lv.all .no{background:var(--ink);color:#fff}
+.lv h4{margin:0;font:700 19px/1.15 var(--fd)}.lv p{font-size:15px;margin-top:3px}
+.lv .ct{font-size:15px;font-weight:600;text-align:right}
+.lv .bar{grid-column:1/-1;height:8px;border-radius:4px;background:#fff;margin-top:10px;overflow:hidden}.lv .bar i{display:block;height:100%;background:var(--poppy)}
+.lv .grid{background:var(--pale);border-top:3px solid var(--ink);padding:16px 14px 20px;gap:16px 11px}
+.lv .grid .n{font-size:16px!important}
+.soon{border:3px dashed var(--ink);border-radius:22px;padding:44px 22px;text-align:center}.soon h3{font:700 24px/1.2 var(--fd);margin:0 0 8px}
+.classes .try{margin:26px 0 0}
+.row h1 small{display:block;font:500 15px/1.3 var(--fb);margin-top:2px}
+
+/* printed marks sit on a grid whose square is exactly one dot */
+.tape{display:block;padding:0;background:#fffdf8}
+.tape b,.tape i{position:absolute;top:50%;transform:translateY(-50%);height:var(--u);min-width:0;border-radius:calc(var(--u)/2);display:block}
+.tape b{border:2.5px solid var(--poppy)}.tape i{background:var(--poppy)}
+.tape .rule{position:absolute;inset:0 auto 0 0;pointer-events:none;background:repeating-linear-gradient(90deg,#f3bfd0 0 1.5px,transparent 1.5px var(--u)) 0 0/100% 7px no-repeat,repeating-linear-gradient(90deg,#f3bfd0 0 1.5px,transparent 1.5px var(--u)) 0 100%/100% 7px no-repeat}
+.cap{display:block;padding:0 0 calc(var(--c)*.05)}.cap.on{padding-bottom:calc(var(--c)*.09)}
+.cap svg{width:100%;height:100%;overflow:visible}
+.opts .cap{display:grid;padding:8px 8px 11px}
+/* listening: Poppy barks the code */
+.poppy svg{width:min(100%,340px);margin:auto;background:var(--sky);border:3px solid var(--ink);border-radius:26px;box-shadow:0 6px 0 var(--drop)}
+.poppy .jaw{transform-box:fill-box;transform-origin:15% 62%;transition:transform .04s}.poppy .head{transform-box:fill-box;transform-origin:20% 100%;transition:transform .05s}
+.poppy.down .jaw{transform:rotate(30deg)}.poppy.down .head{transform:rotate(-6deg)}
+.foot .go{min-height:50px;padding:6px 24px 12px}
+.up{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:14px;padding:24px;background:var(--yellow)}
+.up .poppy{width:min(300px,76vw)}.up h1{font-size:44px}.up .steps{display:flex;gap:7px;margin:6px 0}.up .steps b{width:32px;height:32px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;display:grid;place-items:center;font:700 15px/1 var(--fd)}.up .steps .y{background:var(--ink);color:#fff}.up .steps .z{background:var(--poppy);color:#fff}
+.up .go{background:#fff;box-shadow:inset 0 -7px 0 #f3bfd0,3px 4px 0 var(--shade)}
+.up .jaw{animation:jaw 1.1s .5s linear both}.up .head{animation:bark 1.1s .5s linear both}
+@media(prefers-reduced-motion:reduce){.up .jaw,.up .head{animation:none}}
 </style>
 </head>
 <body>
@@ -151,17 +188,17 @@ const B={
  phrase:P('GOOD MORNING|GOOD NIGHT|SEE YOU SOON|ON MY WAY|COME HOME|HAPPY BIRTHDAY|THANK YOU|WELL DONE|TAKE CARE|CALL ME BACK|ALL IS WELL|NOT TODAY|RUNNING LATE|TRAIN DELAYED|LOTS OF LOVE|SAFE AND SOUND|AT THE STATION|BY THE SEA|CUP OF TEA|TURN THE LIGHT OFF|ONE MORE TIME|OVER THE HILL|HEAVY RAIN|CLEAR SKIES|HEADING NORTH|LAND IN SIGHT'),
  sentence:P('THE TRAIN LEAVES AT NOON|MEET ME BY THE CLOCK|ARE YOU STILL AWAKE?|THE STORM HAS PASSED|WE WILL BE HOME BY SIX|CAN YOU HEAR ME NOW?|BRING A COAT AND A TORCH|THE BOAT IS IN THE HARBOUR|I LEFT THE KEYS WITH YOU|WHAT TIME IS DINNER?|THERE IS SNOW ON THE HILLS|PLEASE SEND MORE TEA|I CAN SEE THE LIGHTHOUSE|THE LAST BUS HAS GONE|WE FOUND THE OLD MAP|WILL YOU WRITE BACK SOON?|THE KETTLE IS ON|TURN LEFT AT THE BRIDGE|I LEARNED THIS ONE DOT AT A TIME|THE QUICK BROWN FOX JUMPS')
 };
-const STAGES=[
- {name:'Letters',len:78,eg:'E and T first, then two at a time',set:L},
- {name:'Letter pairs',len:122,eg:'TH, HE, IN',bank:B.pair,n:7},
- {name:'Three letters',len:120,eg:'THE, AND, ING',bank:B.three,n:6},
- {name:'Short words',len:200,eg:'TEA, RAIN, NIGHT',bank:B.short,n:6},
- {name:'Longer words',len:180,eg:'SIGNAL, WINTER, STATION',bank:B.long,n:5},
- {name:'Numbers and punctuation',len:42,eg:'1 to 0, full stop, question mark',set:N},
- {name:'Phrases',len:138,eg:'SEE YOU SOON',bank:B.phrase,n:4},
- {name:'Sentences',len:120,eg:'THE STORM HAS PASSED',bank:B.sentence,n:3}
+const LEVELS=[
+ {part:'Letters',name:'Single letters',len:52,eg:'E, T, A, N',set:L},
+ {part:'Letters',name:'Letter pairs',len:48,eg:'TH, HE, IN',bank:B.pair,n:7},
+ {part:'Letters',name:'Three letters',len:50,eg:'THE, AND, ING',bank:B.three,n:6},
+ {part:'Words',name:'Short words',len:100,eg:'TEA, RAIN, NIGHT',bank:B.short,n:5},
+ {part:'Words',name:'Longer words',len:90,eg:'SIGNAL, WINTER',bank:B.long,n:4},
+ {part:'In between',name:'Numbers and punctuation',len:28,eg:'1, 2, 3, full stop',set:N},
+ {part:'Sentences',name:'Phrases',len:62,eg:'SEE YOU SOON',bank:B.phrase,n:3},
+ {part:'Sentences',name:'Full sentences',len:70,eg:'THE STORM HAS PASSED',bank:B.sentence,n:2}
 ];
-let at=1;for(const s of STAGES){s.from=at;at+=s.len;s.to=at-1}
+let at=1;LEVELS.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1});
 const TOTAL=at-1;
 
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -169,36 +206,30 @@ const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(
 const NAMES={'.':'full stop',',':'comma','?':'question mark','/':'slash'};
 const nm=c=>NAMES[c]||c;
 
-/* A class is a title and a short list of exercises: meet, send or hear. */
-function lesson(n){
- const st=STAGES.find(s=>n<=s.to), i=n-st.from, r=rng(n*7919);
+/* A class is a title and a short list of exercises. mode is 'send' or 'listen'; each has its own track. */
+function lesson(mode,n){
+ const st=LEVELS.find(s=>n<=s.to), i=n-st.from, r=rng(n*7919+(mode==='listen'?13:0));
  const hear=(t,pool)=>{const near=shuffle(pool.filter(x=>x!==t),r).sort((a,b)=>Math.abs(a.length-t.length)-Math.abs(b.length-t.length));return{k:'hear',t,opts:shuffle([t,...near.slice(0,3)],r)}};
- const send=t=>({k:'send',t});
+ const ask=(t,pool)=>mode==='listen'?hear(t,pool):{k:'send',t};
  if(st.bank){
-  const w=shuffle(st.bank,r).slice(0,st.n);
-  return{n,st,title:w.slice(0,st.n>4?3:1).join(', '),ex:w.map((t,j)=>j%2?hear(t,st.bank):send(t))};
+  const w=shuffle(st.bank,r).slice(0,st.n+(mode==='listen'?1:0));
+  return{n,st,title:w.slice(0,st.n>4?3:1).join(', '),ex:w.map(t=>ask(t,st.bank))};
  }
- const g=Math.floor(i/6), s=i%6, a=st.set[g*2], b=st.set[g*2+1], known=[...st.set.slice(0,g*2+2)], old=known.slice(0,-2), ab=`${nm(a)} and ${nm(b)}`;
- const some=(pool,c)=>{let o=[];while(o.length<c)o=o.concat(shuffle(pool,r).filter((x,j)=>j||x!==o[o.length-1]));return o.slice(0,c)};
- const groups=()=>{const o=new Set([a+b,b+a]);while(o.size<6)o.add(some(known,known.length>2?3:2+Math.floor(r()*2)).join('')+(o.size>3?a:''));return[...o]};
- if(s===0)return{n,st,title:`Meet ${ab}`,ex:[{k:'meet',t:a},{k:'meet',t:b},hear(a,known.slice(-4)),send(b),send(a),hear(b,known.slice(-4)),send(a+b)]};
- if(s===1)return{n,st,title:`Send ${ab}`,ex:[...some([a,b],5).map(send),send(b+a),send(a+b+a)]};
- if(s===2)return{n,st,title:`Hear ${ab}`,ex:[...some([a,b],5).map(t=>hear(t,known.slice(-4))),hear(a+b,[b+a,a+a,b+b]),hear(b+a,[a+b,a+a,b+b])]};
- if(s===3)return{n,st,title:old.length?`${ab} with earlier ones`:`${ab} together`,ex:(old.length?shuffle([a,b,a,b,...some(old,4)],r):some([a,b],7)).map((t,j)=>j%2?hear(t,known):send(t))};
- if(s===4){
-  const w=st.set===L?shuffle([...B.short,...B.long],r).filter(x=>x.length<7&&[...x].every(c=>known.includes(c))&&(x.includes(a)||x.includes(b))):[];
-  const pool=[...w.slice(0,6),...groups()], use=pool.slice(0,6);
-  return{n,st,title:w.length>2?`Words with ${ab}`:`${ab} in a row`,ex:use.map((t,j)=>j%2?hear(t,pool):send(t))};
- }
- return{n,st,title:`Everything up to ${nm(b)}`,ex:some(known,8).map((t,j)=>j%2?hear(t,known):send(t))};
+ const g=Math.floor(i/4), s=i%4, a=st.set[g*2], b=st.set[g*2+1], known=[...st.set.slice(0,g*2+2)], old=known.slice(0,-2), ab=`${nm(a)} and ${nm(b)}`;
+ const some=(pool,c)=>{let o=[];while(o.length<c){const x=shuffle(pool,r);if(x[0]===o[o.length-1])x.push(x.shift());o=o.concat(x)}return o.slice(0,c)};
+ const recent=known.slice(-4);
+ if(s===0)return{n,st,title:`Meet ${ab}`,ex:[{k:'meet',t:a},{k:'meet',t:b},...some([a,b],4).map(t=>ask(t,recent))]};
+ if(s===1)return{n,st,title:`Practise ${ab}`,ex:some([a,b],7).map(t=>ask(t,recent))};
+ if(s===2)return{n,st,title:old.length?`${ab} with earlier ones`:`More ${ab}`,ex:(old.length?shuffle([a,b,a,b,...some(old,4)],r):some([a,b],8)).map(t=>ask(t,known))};
+ return{n,st,title:`Everything up to ${nm(b)}`,ex:some(known,8).map(t=>ask(t,known))};
 }
 
 /* ---------- saved state ---------- */
 const SAVE='learn-codes-v1';
-let me={done:[],speed:0,mute:false};
+let me={send:[],listen:[],pane:'send',speed:0,mute:false};
 try{me={...me,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(me))}catch{}};
-const next=()=>{const d=new Set(me.done);let n=1;while(n<TOTAL&&d.has(n))n++;return n};
+const next=mode=>{const d=new Set(me[mode]);let n=1;while(n<TOTAL&&d.has(n))n++;return n};
 const SPEED=[['Slow',160],['Medium',110],['Fast',70]];
 const unit=()=>SPEED[me.speed][1];
 
@@ -209,12 +240,12 @@ function wake(){
   if(!ac){
    if(navigator.audioSession)navigator.audioSession.type='playback';
    ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-   const o=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;o.frequency.value=620;o.connect(gain).connect(ac.destination);o.start();
+   const o=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;o.frequency.value=850;o.connect(gain).connect(ac.destination);o.start();
   }
   if(ac.state!=='running')ac.resume().catch(()=>{});
  }catch{}
 }
-const tone=on=>{if(ac)gain.gain.setTargetAtTime(on&&!me.mute?.28:0,ac.currentTime,.004)};
+const tone=on=>{if(ac)gain.gain.setTargetAtTime(on&&!me.mute?.2:0,ac.currentTime,.004)};
 
 /* ---------- drawings ---------- */
 const O='#a8134c',G='#ffd94d',G2='#f0b429',R='#f0432a',CR='#fff5f8',BL='#a9d8f7',BD='#7fbce3';
@@ -240,6 +271,7 @@ const I={
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>',
+ key:'<path d="M3 19h18M6 19v-4h12v4M12 15v-4"/><circle cx="12" cy="7" r="4"/>',ear:'<path d="M7 9a5 5 0 0 1 10 0c0 4-4 4.500-4 8a3 3 0 0 1-5.500 1.500M10 9.500a2 2 0 0 1 4 0c0 1.500-1.500 1.800-1.500 3"/>',more:'<path d="M12 5v14M5 12h14"/>',
  play:'<path d="M7 4.500v15l12-7.500z"/>',skip:'<path d="M5 5v14l9-7zM18 5v14"/>'
 };
 const rb=(id,i,label)=>`<button class="rb" id="${id}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg></button>`;
@@ -271,8 +303,8 @@ function splash(){
  Promise.race([document.fonts.load('700 40px DynaPuff'),new Promise(r=>setTimeout(r,800))]).then(start,start);
 }
 function languages(){
- const done=me.done.length;
- app.innerHTML=`<div class="home"><h1><button class="brand" id="again" aria-label="Poppycock. Play the opening again">${LOGO}Poppycock</button></h1><ul class="codes">${LANGS.map(([n,f,e,art],i)=>{const t=i?'div':'button';return`<li><${t} class="code" ${i?'':'id="open"'} style="--f:${f};--e:${e}"><span><h2>${n}</h2><p>${i?'Soon':done?`${done} of ${TOTAL} done`:`${TOTAL} classes`}</p></span><svg viewBox="12 14 94 92" aria-hidden="true" stroke="#a8134c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${art}</svg></${t}></li>`}).join('')}</ul></div>`;
+ const done=me.send.length+me.listen.length;
+ app.innerHTML=`<div class="home"><h1><button class="brand" id="again" aria-label="Poppycock. Play the opening again">${LOGO}Poppycock</button></h1><ul class="codes">${LANGS.map(([n,f,e,art],i)=>{const t=i?'div':'button';return`<li><${t} class="code" ${i?'':'id="open"'} style="--f:${f};--e:${e}"><span><h2>${n}</h2><p>${i?'Soon':done?`${done} of ${TOTAL*2} done`:`${TOTAL*2} classes`}</p></span><svg viewBox="12 14 94 92" aria-hidden="true" stroke="#a8134c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${art}</svg></${t}></li>`}).join('')}</ul></div>`;
  el('again').onclick=()=>{wake();splash()};
  el('open').onclick=()=>go('morse');
 }
@@ -284,57 +316,80 @@ const CORNER=['0 0','100% 0','100% 100%','0 100%'];
 /* colours and corners are picked from the class number, so a finished tile never changes */
 const dye=m=>{const [a,b,t]=m%14===8?RARE[0]:m%14===1&&m>1?RARE[1]:PAIRS[(m*5+(m/6|0)*4)%7];return`--a:${a};--b:${b};--t:${t};--at:${CORNER[(m*7+(m/4|0))%4]}`};
 let preview=false;
+const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7'};
+const PANES=[['send','key','Send'],['listen','ear','Listen'],['third','more','To come']];
+const svgI=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`;
 function classes(){
- const n=preview?41:next(),d=new Set(preview?Array.from({length:40},(_,k)=>k+1):me.done);
- app.innerHTML=`<div class="strip">${rb('menu','menu','All codes')}</div><div class="sheet classes"><h2>Morse Code</h2><p>${d.size} finished</p>
- <div class="try"><label for="pre"><input type="checkbox" id="pre" ${preview?'checked':''}>Mockup only: pretend I have finished 40</label></div>
- <div class="grid">${Array.from({length:TOTAL},(_,k)=>{const m=k+1;return`<button data-n="${m}" class="n${d.has(m)?' gem':''}${m===n&&!d.has(m)?' cur':''}"${d.has(m)?` style="${dye(m)}"`:''} aria-label="Class ${m}${d.has(m)?', finished':''}">${m}</button>`}).join('')}</div></div>`;
- el('pre').onchange=e=>{preview=e.target.checked;classes();el('pre').focus()};
- app.querySelector('.grid').onclick=e=>{const b=e.target.closest('[data-n]');if(b){wake();go('class-'+b.dataset.n)}};
+ const pane=me.pane;
+ app.innerHTML=`<div class="strip">${rb('menu','menu','All codes')}</div><div class="sheet classes"><h2>Morse Code</h2>
+ <div class="tabs" role="tablist">${PANES.map(([k,i,t])=>`<button role="tab" data-p="${k}" class="${k==='third'?'later':''}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
  el('menu').onclick=()=>go('');
- return()=>{const c=app.querySelector('.cur');if(c&&c.getBoundingClientRect().bottom>innerHeight)c.scrollIntoView({block:'center'})};
+ for(const b of app.querySelectorAll('[data-p]'))b.onclick=()=>{me.pane=b.dataset.p;save();classes();app.querySelector('[aria-selected=true]').focus()};
+ const box=el('pane');
+ if(pane==='third'){box.innerHTML='<div class="soon"><h3>Pane three</h3><p>Saved for what comes next.</p></div>';return}
+ const n=preview?165:next(pane),d=new Set(preview?Array.from({length:164},(_,k)=>k+1):me[pane]),les=lesson(pane,n);
+ box.innerHTML=`<button class="go goon" id="go">${d.size?'Continue':'Start'} class ${n}<small>Level ${les.st.no}: ${les.st.name}</small></button>
+ ${LEVELS.map((s,i)=>{let c=0;for(let m=s.from;m<=s.to;m++)c+=d.has(m);return`${i&&LEVELS[i-1].part===s.part?'':`<h3 class="part">${s.part}</h3>`}<details class="lv${c===s.len?' all':''}" data-i="${i}" style="--f:${PART[s.part]}" ${s===les.st?'open':''}><summary><span class="no" aria-label="Level ${s.no}">${s.no}</span><span><h4>${s.name}</h4><p>${s.eg}</p></span><span class="ct">${c===s.len?'Done':`${c} of ${s.len}`}</span><span class="bar"><i style="width:${c/s.len*100}%"></i></span></summary><div class="grid"></div></details>`}).join('')}
+ <div class="try"><label for="pre"><input type="checkbox" id="pre" ${preview?'checked':''}>Mockup only: pretend I am on level 4</label></div>`;
+ const fill=x=>{const s=LEVELS[x.dataset.i],g=x.lastElementChild;if(!x.open||g.childElementCount)return;
+  g.innerHTML=Array.from({length:s.len},(_,k)=>{const m=s.from+k,y=d.has(m);return`<button data-n="${m}" class="n${y?' gem':''}${m===n&&!y?' cur':''}"${y?` style="${dye(m)}"`:''} aria-label="Class ${m}: ${lesson(pane,m).title}${y?', finished':''}">${m}</button>`}).join('')};
+ for(const x of box.querySelectorAll('details')){fill(x);x.ontoggle=()=>fill(x)}
+ box.onclick=e=>{const b=e.target.closest('[data-n]');if(b){wake();go(pane+'-'+b.dataset.n)}};
+ el('go').onclick=()=>{wake();go(pane+'-'+n)};
+ el('pre').onchange=e=>{preview=e.target.checked;classes()};
 }
 
-function klass(n){
- const les=lesson(n);
+/* letters are centred on their own ink, not on the font's box, so every tile lines up */
+const pen=document.createElement('canvas').getContext('2d');
+const glyph=c=>{
+ pen.font='700 58px DynaPuff,Arial,sans-serif';const m=pen.measureText(c),h=pen.measureText('H').actualBoundingBoxAscent;
+ return`<svg viewBox="0 0 100 100"><text x="${(50-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2).toFixed(2)}" y="${(50+h/2).toFixed(2)}" font-size="58" font-weight="700" fill="currentColor" style="font-family:var(--fd)">${c}</text></svg>`;
+};
+
+function klass(mode,n){
+ const les=lesson(mode,n),L2=mode==='listen';
  let i=0,pos=0,cur='',shown=false,locked=false,isDown=false,t0=0,tUp=0,run=0,commitT,labelT,moveT;
  app.innerHTML=`<div class="class"><div class="row">${rb('menu','menu','All codes')}<span class="brand">${LOGO}Poppycock</span><i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
- <div class="row"><button class="n" id="num" aria-label="Class ${n}. See all classes">${n}</button><h1>Morse Code</h1>${rb('help','help','Show the code')}</div>
+ <div class="row"><button class="n" id="num" aria-label="Class ${n}. See all classes">${n}</button><h1>${L2?'Listen':'Send'}<small>Level ${les.st.no}: ${les.st.name}</small></h1>${rb('help','help','Show the code')}</div>
  <div class="dots" id="dots" role="img"></div><p class="ask" id="ask"></p><div class="rack" id="rack"></div><div class="tape" id="tape" role="img"></div>
- <button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash. The space bar works too.">${KEY}</button>
- <p class="say" id="say" role="status"></p><div class="row foot">${rb('hear','play','Hear it')}${rb('skip','skip','Skip')}</div></div>`;
+ ${L2?`<button class="key poppy" id="key" aria-label="Poppy. Tap to hear it again"><svg viewBox="-16 30 250 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DOG}</svg></button>`:`<button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash. The space bar works too.">${KEY}</button>`}
+ <p class="say" id="say" role="status"></p><div class="row foot">${rb('hear','play','Hear it')}<button class="go" id="got" hidden>Got it</button>${rb('skip','skip','Skip')}</div></div>`;
  const key=el('key'),rack=el('rack'),tape=el('tape'),ex=()=>les.ex[i];
- const text=()=>ex().k==='meet'?ex().t.repeat(3):ex().t;
+ const text=()=>ex().k==='meet'&&!L2?ex().t.repeat(3):ex().t;
  const target=()=>MORSE[text()[pos]]||'';
  const words=p=>[...p].map(c=>c==='.'?'dot':'dash').join(', ');
  const say=t=>el('say').textContent=t;
- const HOW='Tap for dot, hold for dash.',AGAIN='Tap the key to hear it again.';
+ const HOW='Tap for dot, hold for dash.',AGAIN='Tap Poppy to hear it again.';
 
- /* paper strip: outlines are the guide, and ink runs along the paper for as long as the key is down */
- let inkAt=0,inkRaf=0,inkW=0,demo=false;
+ /* Paper strip. One dot is one square, a dash is three and the gap is one, so the longest code is 19 squares.
+    Every Morse code is an odd number of squares long, so each one can sit dead centre on the grid. */
+ let inkAt=0,inkRaf=0,inkW=0,demo=false,col0=0,U=12,X0=0;
+ const span=p=>[...p].reduce((w,c)=>w+(c==='-'?3:1)+1,-1);
  const guideNow=()=>ex().k==='hear'?(shown&&ex().t.length===1?MORSE[ex().t]:''):(ex().k==='meet'||shown)&&!locked?target():'';
+ const colOf=(p,j)=>col0+(j?span(p.slice(0,j))+1:0);
  const strip=()=>{
-  cancelAnimationFrame(inkRaf);inkAt=0;const guide=guideNow();if(!locked)tape.classList.toggle('mid',!!guide);
-  const mid=tape.classList.contains('mid'),h=mid?17:23,D=mid?40:46;
-  tape.innerHTML=Array.from({length:Math.max(cur.length,guide.length)},(_,j)=>{const c=cur[j];return`<b class="${(c==='-'||guide[j]==='-')?'d':''}${mid?'':' free'}">${c?`<i style="width:${c==='-'?D:h}px;height:${h}px"></i>`:''}</b>`}).join('');
+  cancelAnimationFrame(inkRaf);inkAt=0;const guide=guideNow(),w=tape.clientWidth;
+  U=Math.min(17,Math.floor((w-52-14)/19));X0=(w-19*U)/2;tape.style.setProperty('--u',U+'px');
+  if(!locked)col0=guide?(19-span(guide))/2:0;
+  const all=cur+guide.slice(cur.length);
+  tape.innerHTML=`<span class="rule" style="left:${X0}px;width:${19*U+1.5}px"></span>`+[...all].map((c,j)=>{const box=`style="left:${X0+colOf(all,j)*U}px;width:${(c==='-'?3:1)*U}px"`;return(guide[j]&&guide[j]===c?`<b ${box}></b>`:'')+(j<cur.length?`<i ${box}></i>`:'')}).join('');
   tape.setAttribute('aria-label',guide?words(guide):cur?words(cur):'Blank paper strip');
  };
  const ink=()=>{
-  strip();const j=cur.length,mid=tape.classList.contains('mid'),h=mid?17:23,D=mid?40:46,u=unit();
-  let b=tape.children[j];if(!b){b=document.createElement('b');b.className=mid?'':'free';tape.append(b)}
-  const dot=mid&&!b.classList.contains('d'),f=document.createElement('i');b.append(f);inkAt=performance.now();
+  strip();const j=cur.length,guide=guideNow(),dot=guide[j]==='.',u=unit(),f=document.createElement('i');
+  f.style.left=X0+colOf(cur+'.',j)*U+'px';tape.append(f);inkAt=performance.now();
   const step=()=>{
    const ms=performance.now()-inkAt;
-   /* a full dash takes three beats; inside a dot outline the ink waits, then spills over into a dash */
-   inkW=dot?(ms<u*2?Math.min(h,h*ms/u):h+(D-h)*Math.min(1,(ms-u*2)/u)):D*Math.min(1,ms/(u*3));
-   inkW=Math.max(inkW,3);f.style.width=inkW+'px';f.style.height=Math.min(inkW,h)+'px';
+   /* the ink moves one square per beat; inside a dot outline it waits, then spills over into a dash */
+   inkW=dot?(ms<u*2?Math.min(1,ms/u):1+2*Math.min(1,(ms-u*2)/u)):Math.min(3,ms/u);
+   inkW=Math.max(inkW*U,2);f.style.width=inkW+'px';f.style.height=Math.min(inkW,U)+'px';
    if(ms<u*3)inkRaf=requestAnimationFrame(step);
   };step();
  };
- /* on release the ink settles into a clean dot or dash */
+ /* on release the ink settles to exactly one square or three */
  const settle=c=>{
-  const w=inkW;cur+=c;strip();const f=tape.children[cur.length-1]?.firstElementChild;
-  if(f&&w&&!matchMedia('(prefers-reduced-motion:reduce)').matches)f.animate([{width:w+'px',height:Math.min(w,parseFloat(f.style.height))+'px'},{width:f.style.width,height:f.style.height}],{duration:110,easing:'ease-out'});
+  const w=inkW;cur+=c;strip();const f=[...tape.querySelectorAll('i')].pop();
+  if(f&&w&&!matchMedia('(prefers-reduced-motion:reduce)').matches)f.animate([{width:w+'px',height:Math.min(w,U)+'px'},{width:f.style.width,height:U+'px'}],{duration:110,easing:'ease-out'});
  };
  const press=on=>{key.classList.toggle('down',on);tone(on)};
  const stopAll=()=>{run++;clearTimeout(commitT);clearTimeout(labelT);clearTimeout(moveT);isDown=false;demo=false;cancelAnimationFrame(inkRaf);press(false)};
@@ -350,7 +405,7 @@ function klass(n){
     if(id!==run)return;press(true);if(see)ink();await wait(c==='.'?u:u*3);
     if(id!==run)return;press(false);if(see)settle(c);await wait(u);
    }
-   await wait(u*(me.speed?2:3));
+   await wait(u*2);
   }
   if(id===run&&see){demo=false;cur='';strip()}
  }
@@ -360,14 +415,14 @@ function klass(n){
   el('dots').innerHTML=les.ex.map((_,j)=>`<b class="${j<i?'past':j===i?'on':''}"></b>`).join('');el('dots').setAttribute('aria-label',`Part ${i+1} of ${les.ex.length}`);
   if(e.k==='hear'){
    el('ask').textContent='What did you hear?';
-   const caps=e.opts.map((o,j)=>`<button class="cap" data-o="${j}" aria-label="${nm(o)}">${o}</button>`).join('');
+   const caps=e.opts.map((o,j)=>`<button class="cap" data-o="${j}" aria-label="${nm(o)}">${o.length===1?glyph(o):o}</button>`).join('');
    if(e.opts.every(o=>o.length===1))shelf(caps,e.opts.length);else rack.innerHTML=`<div class="opts ${t.length>8?'long':''}">${caps}</div>`;
   }else{
    /* the shelf holds one word at a time; a phrase is shown in full above it */
    const from=t.lastIndexOf(' ',Math.min(pos,t.length-1))+1,to=(t+' ').indexOf(' ',from),w=t.slice(from,to);
    if(t.includes(' '))el('ask').innerHTML=`${t.slice(0,from)}<b>${w}</b>${t.slice(to)}`;
    else el('ask').textContent=e.k==='meet'?`Meet ${nm(e.t)}`:t.length>1?'Send each letter':'Send it from memory';
-   shelf([...w].map((c,j)=>`<span class="cap ${from+j<pos?'ok':from+j===pos?'on':''}">${c}</span>`).join(''),w.length);
+   shelf([...w].map((c,j)=>`<span class="cap ${from+j<pos?'ok':from+j===pos?'on':''}">${glyph(c)}</span>`).join(''),w.length);
   }
   strip();
  }
@@ -375,7 +430,7 @@ function klass(n){
   const room=Math.min(innerWidth,520)-52,size=Math.min(96,room/(c*1.14+.1),Math.max(64,innerHeight*.125));
   rack.innerHTML=`<div class="caps" style="--c:${size.toFixed(1)}px">${caps}</div><div class="shelf" style="width:${Math.min(room+16,size*(c*1.14+.3)).toFixed(0)}px"></div>`;
  }
- function begin(){pos=0;cur='';shown=false;locked=false;paint();say(ex().k==='hear'?AGAIN:HOW);if(ex().k!=='send')play(ex().t)}
+ function begin(){pos=0;cur='';shown=false;locked=false;paint();el('got').hidden=!(L2&&ex().k==='meet');say(L2?AGAIN:HOW);if(ex().k!=='send')play(ex().t)}
  function advance(){stopAll();i++;if(i<les.ex.length)begin();else finish()}
  const later=ms=>{locked=true;clearTimeout(moveT);moveT=setTimeout(advance,ms)};
 
@@ -392,7 +447,7 @@ function klass(n){
  }
  function down(){
   if(i>=les.ex.length)return;wake();
-  if(ex().k==='hear'){if(!locked)play(ex().t);return}
+  if(L2){if(!locked)play(ex().t);return}
   if(isDown)return;run++;clearTimeout(commitT);if(demo){demo=false;cur=''}
   if(!locked&&cur===target()&&performance.now()-tUp>unit()*2)commit();
   isDown=true;t0=performance.now();press(true);
@@ -407,13 +462,13 @@ function klass(n){
  key.onpointerup=key.onpointercancel=key.onlostpointercapture=up;
  key.oncontextmenu=e=>e.preventDefault();
  key.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
- const kd=e=>{if(e.code==='Space'&&!e.metaKey&&!e.ctrlKey&&(ex()?.k!=='hear'||document.activeElement===key||document.activeElement===document.body)){e.preventDefault();if(!e.repeat)down()}};
- const ku=e=>{if(e.code==='Space'&&(isDown||ex()?.k!=='hear')){e.preventDefault();up()}};
+ const kd=e=>{if(e.code==='Space'&&!e.metaKey&&!e.ctrlKey&&(!L2||document.activeElement===key||document.activeElement===document.body)){e.preventDefault();if(!e.repeat)down()}};
+ const ku=e=>{if(e.code==='Space'&&(isDown||!L2)){e.preventDefault();up()}};
  const hide=()=>up();
  addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',hide);
 
  rack.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||locked)return;const x=ex(),o=x.opts[b.dataset.o];wake();
-  if(o===x.t){run++;press(false);b.classList.add('ok');cur=o.length===1?MORSE[o]:'';shown=false;strip();say(`Yes, ${nm(o)}.`);later(1000)}
+  if(o===x.t){run++;press(false);b.classList.add('ok');demo=false;cur='';shown=o.length===1;strip();if(shown)cur=MORSE[o];strip();say(`Yes, ${nm(o)}.`);later(1000)}
   else{b.classList.add('no');b.disabled=true;say('Not that one. Listen again.');play(x.t)}};
  const labels=()=>{const s=SPEED[me.speed][0];el('speed').lastElementChild.textContent=['Slow','Mid','Fast'][me.speed];el('speed').setAttribute('aria-label','Speed: '+s);
   el('snd').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${me.mute?I.off:I.on}</svg>`;el('snd').setAttribute('aria-label',me.mute?'Sound is off':'Sound is on')};
@@ -421,7 +476,7 @@ function klass(n){
  el('snd').onclick=()=>{me.mute=!me.mute;save();labels();tone(false)};
  el('help').onclick=()=>{if(locked)return;shown=true;if(ex().k==='hear'){wake();play(ex().t)}else strip()};
  el('hear').onclick=()=>{if(!locked){wake();play(ex().t)}};
- el('skip').onclick=()=>advance();
+ el('skip').onclick=el('got').onclick=()=>advance();
  el('num').onclick=()=>go('morse');
  el('menu').onclick=()=>go('');
  const size=()=>{if(!isDown&&!locked&&!rack.querySelector('.no'))paint()};
@@ -431,20 +486,22 @@ function klass(n){
  leave=off;
  function finish(){
   off();leave=()=>{};
-  if(!me.done.includes(n)){me.done.push(n);save()}
-  const nx=n<TOTAL?lesson(n+1):null;
-  app.innerHTML=`<div class="done"><div class="n gem" style="${dye(n)}" aria-hidden="true">${n}</div><h1>Class ${n} finished</h1>${nx?`<p>Next: ${nx.title}</p><button class="go" id="nx">Start class ${n+1}</button>`:'<p>That was the last one. You can read and send Morse code.</p>'}<button class="link" id="all">All classes</button></div>`;
-  if(nx)el('nx').onclick=()=>{wake();go('class-'+(n+1))};
+  if(!me[mode].includes(n)){me[mode].push(n);save()}
+  const st=les.st,up=n===st.to,nx=n<TOTAL?lesson(mode,n+1):null;
+  if(up)app.innerHTML=`<div class="up"><div class="poppy"><svg viewBox="-16 30 250 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DOG}</svg></div><h1>${nx?'Level up!':'All done!'}</h1><p>You finished level ${st.no}: ${st.name}.</p><div class="steps" role="img" aria-label="Level ${st.no} of ${LEVELS.length} finished">${LEVELS.map(l=>`<b class="${l.no<=st.no?'y':l.no===st.no+1?'z':''}">${l.no}</b>`).join('')}</div>${nx?`<button class="go" id="nx">Start level ${nx.st.no}: ${nx.st.name}</button>`:''}<button class="link" id="all">All levels</button></div>`;
+  else app.innerHTML=`<div class="done"><div class="n gem" style="${dye(n)}" aria-hidden="true">${n}</div><h1>Class ${n} finished</h1><p>Next: ${nx.title}</p><button class="go" id="nx">Start class ${n+1}</button><button class="link" id="all">All levels</button></div>`;
+  if(nx)el('nx').onclick=()=>{wake();go(mode+'-'+(n+1))};
   el('all').onclick=()=>go('morse');
  }
  labels();begin();
+ document.fonts.ready.then(()=>{if(app.contains(key)&&!isDown&&!locked&&!demo&&!cur)paint()});
 }
 
 function route(){
  leave();leave=()=>{};
- const h=location.hash.slice(1),m=/^class-(\d+)$/.exec(h);let after;
- if(m&&+m[1]>=1&&+m[1]<=TOTAL)klass(+m[1]);else if(h==='morse')after=classes();else languages();
- scrollTo(0,0);after?.();
+ const h=location.hash.slice(1),m=/^(send|listen)-(\d+)$/.exec(h);
+ if(m&&+m[2]>=1&&+m[2]<=TOTAL){if(me.pane!==m[1]){me.pane=m[1];save()}klass(m[1],+m[2])}else if(h==='morse')classes();else languages();
+ scrollTo(0,0);
 }
 addEventListener('hashchange',()=>{shut();route()});
 route();
