@@ -1,5 +1,5 @@
 /* Opens instantly from the saved copy, and fetches a fresh one in the background for next time. */
-const CACHE = 'poppycock-v3';
+const CACHE = 'poppycock-v4';
 const FILES = ['./', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'fonts/dynapuff.woff2', 'fonts/gabarito.woff2'];
 
 self.addEventListener('install', e => {

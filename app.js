@@ -204,13 +204,14 @@ function klass(mode,n){
   tape.innerHTML=`<span class="rule" style="left:${X0}px;width:${19*U+1.5}px"></span>`+[...all].map((c,j)=>{const box=`style="left:${X0+colOf(all,j)*U}px;width:${(c==='-'?3:1)*U}px"`;return(guide[j]&&guide[j]===c?`<b ${box}></b>`:'')+(j<cur.length?`<i ${box}></i>`:'')}).join('');
   tape.setAttribute('aria-label',guide?words(guide):cur?words(cur):'Blank paper strip');
  };
- const ink=()=>{
-  strip();const j=cur.length,guide=guideNow(),dot=guide[j]==='.',u=unit(),f=document.createElement('i');
+ const ink=(due=target()[cur.length])=>{
+  strip();const j=cur.length,dash=due==='-',u=unit(),f=document.createElement('i');
   f.style.left=X0+colOf(cur+'.',j)*U+'px';tape.append(f);inkAt=performance.now();
   const step=()=>{
    const ms=performance.now()-inkAt;
-   /* a dot is there the moment the key goes down; hold on and it draws out into a line, complete just as it counts as a dash */
-   const from=dot?u*2:u,over=dot?u*.6:u;
+   /* the mark is there the moment the key goes down. If a dash is due it draws out at once, complete just as it counts as a dash.
+      If a dot is due it stays a dot, unless the key is held too long. */
+   const from=dash?0:u*1.4,over=dash?u*2:u*.6;
    f.style.width=U*(1+2*Math.min(1,Math.max(0,(ms-from)/over)))+'px';
    if(ms<from+over)inkRaf=requestAnimationFrame(step);
   };step();
@@ -227,7 +228,7 @@ function klass(mode,n){
    if(ch===' '){await wait(u*4);if(id!==run)return;continue}
    if(see&&id===run){cur='';strip()}
    for(const c of MORSE[ch]){
-    if(id!==run)return;press(true);if(see)ink();await wait(c==='.'?u:u*3);
+    if(id!==run)return;press(true);if(see)ink(c);await wait(c==='.'?u:u*3);
     if(id!==run)return;press(false);if(see)settle(c);await wait(u);
    }
    await wait(u*2);
