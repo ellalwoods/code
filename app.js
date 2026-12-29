@@ -24,16 +24,24 @@ const LEVELS=[
  {part:'Sentences',name:'Phrases',len:62,eg:'SEE YOU SOON',bank:B.phrase,n:3},
  {part:'Sentences',name:'Full sentences',len:70,eg:'THE STORM HAS PASSED',bank:B.sentence,n:2}
 ];
-let at=1;LEVELS.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1});
-const TOTAL=at-1;
+for(const s of CHAT)s.len=s.asks.length/s.per;
+for(const track of [LEVELS,CHAT]){let at=1;track.forEach((s,i)=>{s.no=i+1;s.from=at;at+=s.len;s.to=at-1})}
+/* Send and Listen share a ladder; Chat has its own */
+const levels=mode=>mode==='chat'?CHAT:LEVELS, total=mode=>levels(mode).at(-1).to;
 
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const shuffle=(a,r)=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const NAMES={'.':'full stop',',':'comma','?':'question mark','/':'slash'};
 const nm=c=>NAMES[c]||c;
 
+/* a Chat class is a few of Poppy's prompts, in the order they are written */
+function chatLesson(n){
+ const st=CHAT.find(s=>n<=s.to),i=(n-st.from)*st.per,ex=st.asks.slice(i,i+st.per);
+ return{n,st,title:ex[0].from&&!ex[0].join?ex[0].from+' …':ex[0].q,ex};
+}
 /* A class is a title and a short list of exercises. mode is 'send' or 'listen'; each has its own track. */
 function lesson(mode,n){
+ if(mode==='chat')return chatLesson(n);
  const st=LEVELS.find(s=>n<=s.to), i=n-st.from, r=rng(n*7919+(mode==='listen'?13:0));
  const hear=(t,pool)=>{const near=shuffle(pool.filter(x=>x!==t),r).sort((a,b)=>Math.abs(a.length-t.length)-Math.abs(b.length-t.length));return{k:'hear',t,opts:shuffle([t,...near.slice(0,3)],r)}};
  const ask=(t,pool)=>mode==='listen'?hear(t,pool):{k:'send',t};
@@ -52,10 +60,11 @@ function lesson(mode,n){
 
 /* ---------- saved state ---------- */
 const SAVE='learn-codes-v1';
-let me={send:[],listen:[],pane:'send',speed:0,mute:false};
+let me={send:[],listen:[],chat:[],draft:null,pane:'send',speed:0,mute:false};
 try{me={...me,...JSON.parse(localStorage.getItem(SAVE)||'{}')}}catch{}
+if(!['send','listen','chat'].includes(me.pane))me.pane='chat';
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(me))}catch{}};
-const next=mode=>{const d=new Set(me[mode]);let n=1;while(n<TOTAL&&d.has(n))n++;return n};
+const next=mode=>{const d=new Set(me[mode]);let n=1;while(n<total(mode)&&d.has(n))n++;return n};
 const SPEED=[['Slow',120],['Medium',90],['Fast',60]];
 const unit=()=>SPEED[me.speed][1];
 
@@ -99,7 +108,7 @@ const I={
  menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>',
- key:'<path d="M3 19h18M6 19v-4h12v4M12 15v-4"/><circle cx="12" cy="7" r="4"/>',ear:'<path d="M7 9a5 5 0 0 1 10 0c0 4-4 4.500-4 8a3 3 0 0 1-5.500 1.500M10 9.500a2 2 0 0 1 4 0c0 1.500-1.500 1.800-1.500 3"/>',more:'<path d="M12 5v14M5 12h14"/>',
+ key:'<path d="M3 19h18M6 19v-4h12v4M12 15v-4"/><circle cx="12" cy="7" r="4"/>',ear:'<path d="M7 9a5 5 0 0 1 10 0c0 4-4 4.500-4 8a3 3 0 0 1-5.500 1.500M10 9.500a2 2 0 0 1 4 0c0 1.500-1.500 1.800-1.500 3"/>',chat:'<path d="M4 4.500h16v11.500h-9l-5 4v-4H4zM8.500 10.300v0M12 10.300h4"/>',rub:'<path d="M8.500 6H21v12H8.500L3 12zM12 9.500l5 5M17 9.500l-5 5"/>',space:'<path d="M4 10v5h16v-5"/>',shut:'<path d="M5 5l14 14M19 5L5 19"/>',
  play:'<path d="M7 4.500v15l12-7.500z"/>',skip:'<path d="M5 5v14l9-7zM18 5v14"/>'
 };
 const rb=(id,i,label)=>`<button class="rb" id="${id}" aria-label="${label}"><svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg></button>`;
@@ -131,8 +140,8 @@ function splash(){
  Promise.race([document.fonts.load('700 40px DynaPuff'),new Promise(r=>setTimeout(r,800))]).then(start,start);
 }
 function languages(){
- const done=me.send.length+me.listen.length;
- app.innerHTML=`<div class="home"><h1><button class="brand" id="again" aria-label="Poppycock. Play the opening again">${LOGO}Poppycock</button></h1><ul class="codes">${LANGS.map(([n,f,e,art],i)=>{const t=i?'div':'button';return`<li><${t} class="code" ${i?'':'id="open"'} style="--f:${f};--e:${e}"><span><h2>${n}</h2><p>${i?'Soon':done?`${done} of ${TOTAL*2} done`:`${TOTAL*2} classes`}</p></span><svg viewBox="12 14 94 92" aria-hidden="true" stroke="#a8134c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${art}</svg></${t}></li>`}).join('')}</ul></div>`;
+ const done=me.send.length+me.listen.length+me.chat.length,all=total('send')+total('listen')+total('chat');
+ app.innerHTML=`<div class="home"><h1><button class="brand" id="again" aria-label="Poppycock. Play the opening again">${LOGO}Poppycock</button></h1><ul class="codes">${LANGS.map(([n,f,e,art],i)=>{const t=i?'div':'button';return`<li><${t} class="code" ${i?'':'id="open"'} style="--f:${f};--e:${e}"><span><h2>${n}</h2><p>${i?'Soon':done?`${done} of ${all} done`:`${all} classes`}</p></span><svg viewBox="12 14 94 92" aria-hidden="true" stroke="#a8134c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${art}</svg></${t}></li>`}).join('')}</ul></div>`;
  el('again').onclick=()=>{wake();splash()};
  el('open').onclick=()=>go('morse');
 }
@@ -143,21 +152,20 @@ const RARE=[['#3f74e0','#6391ea','#fff'],['#a8134c','#c23a6d','#fff']];
 const CORNER=['0 0','100% 0','100% 100%','0 100%'];
 /* colours and corners are picked from the class number, so a finished tile never changes */
 const dye=m=>{const [a,b,t]=m%14===8?RARE[0]:m%14===1&&m>1?RARE[1]:PAIRS[(m*5+(m/6|0)*4)%7];return`--a:${a};--b:${b};--t:${t};--at:${CORNER[(m*7+(m/4|0))%4]}`};
-const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7'};
-const PANES=[['send','key','Send'],['listen','ear','Listen'],['third','more','To come']];
+const PART={'Letters':'#ffe88f','Words':'#d3ebfb','In between':'#ffd0bf','Sentences':'#d9ccf7','Open prompts':'#ffd94d'};
+const PANES=[['send','key','Send'],['listen','ear','Listen'],['chat','chat','Chat']];
 const svgI=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`;
 function classes(){
  const pane=me.pane;
  app.innerHTML=`<div class="strip">${rb('menu','menu','All codes')}</div><div class="sheet classes"><h2>Morse Code</h2>
- <div class="tabs" role="tablist">${PANES.map(([k,i,t])=>`<button role="tab" data-p="${k}" class="${k==='third'?'later':''}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
+ <div class="tabs" role="tablist">${PANES.map(([k,i,t])=>`<button role="tab" data-p="${k}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
  el('menu').onclick=()=>go('');
  for(const b of app.querySelectorAll('[data-p]'))b.onclick=()=>{me.pane=b.dataset.p;save();classes();app.querySelector('[aria-selected=true]').focus()};
  const box=el('pane');
- if(pane==='third'){box.innerHTML='<div class="soon"><h3>Pane three</h3><p>Saved for what comes next.</p></div>';return}
- const n=next(pane),d=new Set(me[pane]),les=lesson(pane,n);
+ const n=next(pane),d=new Set(me[pane]),LV=levels(pane),les=lesson(pane,n);
  box.innerHTML=`<button class="go goon" id="go">${d.size?'Continue':'Start'} class ${n}<small>Level ${les.st.no}: ${les.st.name}</small></button>
- ${LEVELS.map((s,i)=>{let c=0;for(let m=s.from;m<=s.to;m++)c+=d.has(m);return`${i&&LEVELS[i-1].part===s.part?'':`<h3 class="part">${s.part}</h3>`}<details class="lv${c===s.len?' all':''}" data-i="${i}" style="--f:${PART[s.part]}" ${s===les.st?'open':''}><summary><span class="no" aria-label="Level ${s.no}">${s.no}</span><span><h4>${s.name}</h4><p>${s.eg}</p></span><span class="ct">${c===s.len?'Done':`${c} of ${s.len}`}</span><span class="bar"><i style="width:${c/s.len*100}%"></i></span></summary><div class="grid"></div></details>`}).join('')}`;
- const fill=x=>{const s=LEVELS[x.dataset.i],g=x.lastElementChild;if(!x.open||g.childElementCount)return;
+ ${LV.map((s,i)=>{let c=0;for(let m=s.from;m<=s.to;m++)c+=d.has(m);return`${i&&LV[i-1].part===s.part?'':`<h3 class="part">${s.part}</h3>`}<details class="lv${c===s.len?' all':''}" data-i="${i}" style="--f:${PART[s.part]}" ${s===les.st?'open':''}><summary><span class="no" aria-label="Level ${s.no}">${s.no}</span><span><h4>${s.name}</h4><p>${s.eg}</p></span><span class="ct">${c===s.len?'Done':`${c} of ${s.len}`}</span><span class="bar"><i style="width:${c/s.len*100}%"></i></span></summary><div class="grid"></div></details>`}).join('')}`;
+ const fill=x=>{const s=LV[x.dataset.i],g=x.lastElementChild;if(!x.open||g.childElementCount)return;
   g.innerHTML=Array.from({length:s.len},(_,k)=>{const m=s.from+k,y=d.has(m);return`<button data-n="${m}" class="n${y?' gem':''}${m===n&&!y?' cur':''}"${y?` style="${dye(m)}"`:''} aria-label="Class ${m}: ${lesson(pane,m).title}${y?', finished':''}">${m}</button>`}).join('')};
  for(const x of box.querySelectorAll('details')){fill(x);x.ontoggle=()=>fill(x)}
  box.onclick=e=>{const b=e.target.closest('[data-n]');if(b){wake();go(pane+'-'+b.dataset.n)}};
@@ -171,11 +179,30 @@ const glyph=c=>{
  return`<svg viewBox="0 0 100 100"><text x="${(50-(m.actualBoundingBoxRight-m.actualBoundingBoxLeft)/2).toFixed(2)}" y="${(50+h/2).toFixed(2)}" font-size="58" font-weight="700" fill="currentColor" style="font-family:var(--fd)">${c}</text></svg>`;
 };
 
+/* the top of every class, and the sound and speed buttons in it */
+const header=(n,title,st)=>`<div class="row">${rb('menu','menu','All codes')}<span class="brand">${LOGO}Poppycock</span><i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
+ <div class="row"><button class="n" id="num" aria-label="Class ${n}. See all classes">${n}</button><h1>${title}<small>Level ${st.no}: ${st.name}</small></h1>${rb('help','help','Show the code')}</div>`;
+function knobs(){
+ const labels=()=>{const s=SPEED[me.speed][0];el('speed').lastElementChild.textContent=['Slow','Mid','Fast'][me.speed];el('speed').setAttribute('aria-label','Speed: '+s);
+  el('snd').innerHTML=svgI(me.mute?'off':'on');el('snd').setAttribute('aria-label',me.mute?'Sound is off':'Sound is on')};
+ el('speed').onclick=()=>{me.speed=(me.speed+1)%3;save();labels()};
+ el('snd').onclick=()=>{me.mute=!me.mute;save();labels();tone(false)};
+ el('num').onclick=()=>go('morse');el('menu').onclick=()=>go('');labels();
+}
+/* a class is over: save it, then show the finished patch, or the level-up screen after a level's last class */
+function finished(mode,les,sent=''){
+ const {n,st}=les,up=n===st.to,nx=n<total(mode)?lesson(mode,n+1):null;
+ if(!me[mode].includes(n)){me[mode].push(n);save()}
+ if(up)app.innerHTML=`<div class="up"><div class="poppy"><svg viewBox="-16 30 250 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DOG}</svg></div>${sent}<h1>${nx?'Level up!':'All done!'}</h1><p>You finished level ${st.no}: ${st.name}.</p><div class="steps" role="img" aria-label="Level ${st.no} of ${levels(mode).length} finished">${levels(mode).map(l=>`<b class="${l.no<=st.no?'y':l.no===st.no+1?'z':''}">${l.no}</b>`).join('')}</div>${nx?`<button class="go" id="nx">Start level ${nx.st.no}: ${nx.st.name}</button>`:''}<button class="link" id="all">All levels</button></div>`;
+ else app.innerHTML=`<div class="done">${sent||`<div class="n gem" style="${dye(n)}" aria-hidden="true">${n}</div>`}<h1>Class ${n} finished</h1><p>Next: ${nx.title}</p><button class="go" id="nx">Start class ${n+1}</button><button class="link" id="all">All levels</button></div>`;
+ if(nx)el('nx').onclick=()=>{wake();go(mode+'-'+(n+1))};
+ el('all').onclick=()=>go('morse');scrollTo(0,0);
+}
+
 function klass(mode,n){
  const les=lesson(mode,n),L2=mode==='listen';
  let i=0,pos=0,cur='',shown=false,locked=false,isDown=false,t0=0,tUp=0,run=0,commitT,labelT,moveT;
- app.innerHTML=`<div class="class"><div class="row">${rb('menu','menu','All codes')}<span class="brand">${LOGO}Poppycock</span><i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
- <div class="row"><button class="n" id="num" aria-label="Class ${n}. See all classes">${n}</button><h1>${L2?'Listen':'Send'}<small>Level ${les.st.no}: ${les.st.name}</small></h1>${rb('help','help','Show the code')}</div>
+ app.innerHTML=`<div class="class">${header(n,L2?'Listen':'Send',les.st)}
  <div class="dots" id="dots" role="img"></div><p class="ask" id="ask"></p><div class="rack" id="rack"></div><div class="tape" id="tape" role="img"></div>
  ${L2?`<button class="key poppy" id="key" aria-label="Poppy. Tap to hear it again"><svg viewBox="-16 30 250 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DOG}</svg></button>`:`<button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash. The space bar works too.">${KEY}</button>`}
  <p class="say" id="say" role="status"></p><div class="row foot">${rb('hear','play','Hear it')}<button class="go" id="got" hidden>Got it</button>${rb('skip','skip','Skip')}</div></div>`;
@@ -296,37 +323,116 @@ function klass(mode,n){
  rack.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||locked)return;const x=ex(),o=x.opts[b.dataset.o];wake();
   if(o===x.t){run++;press(false);b.classList.add('ok');demo=false;cur='';shown=o.length===1;strip();if(shown)cur=MORSE[o];strip();say(`Yes, ${nm(o)}.`);later(600)}
   else{b.classList.add('no');b.disabled=true;say('Not that one. Listen again.');play(x.t)}};
- const labels=()=>{const s=SPEED[me.speed][0];el('speed').lastElementChild.textContent=['Slow','Mid','Fast'][me.speed];el('speed').setAttribute('aria-label','Speed: '+s);
-  el('snd').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true">${me.mute?I.off:I.on}</svg>`;el('snd').setAttribute('aria-label',me.mute?'Sound is off':'Sound is on')};
- el('speed').onclick=()=>{me.speed=(me.speed+1)%3;save();labels()};
- el('snd').onclick=()=>{me.mute=!me.mute;save();labels();tone(false)};
  el('help').onclick=()=>{if(locked)return;fresh();shown=true;if(ex().k==='hear'){wake();play(ex().t)}else strip()};
  el('hear').onclick=()=>{if(!locked){wake();play(ex().t)}};
  el('skip').onclick=el('got').onclick=()=>advance();
- el('num').onclick=()=>go('morse');
- el('menu').onclick=()=>go('');
  const size=()=>{if(!isDown&&!locked&&!rack.querySelector('.no'))paint()};
  addEventListener('resize',size);
 
  const off=()=>{stopAll();removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',hide);removeEventListener('resize',size)};
  leave=off;
- function finish(){
-  off();leave=()=>{};
-  if(!me[mode].includes(n)){me[mode].push(n);save()}
-  const st=les.st,up=n===st.to,nx=n<TOTAL?lesson(mode,n+1):null;
-  if(up)app.innerHTML=`<div class="up"><div class="poppy"><svg viewBox="-16 30 250 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DOG}</svg></div><h1>${nx?'Level up!':'All done!'}</h1><p>You finished level ${st.no}: ${st.name}.</p><div class="steps" role="img" aria-label="Level ${st.no} of ${LEVELS.length} finished">${LEVELS.map(l=>`<b class="${l.no<=st.no?'y':l.no===st.no+1?'z':''}">${l.no}</b>`).join('')}</div>${nx?`<button class="go" id="nx">Start level ${nx.st.no}: ${nx.st.name}</button>`:''}<button class="link" id="all">All levels</button></div>`;
-  else app.innerHTML=`<div class="done"><div class="n gem" style="${dye(n)}" aria-hidden="true">${n}</div><h1>Class ${n} finished</h1><p>Next: ${nx.title}</p><button class="go" id="nx">Start class ${n+1}</button><button class="link" id="all">All levels</button></div>`;
-  if(nx)el('nx').onclick=()=>{wake();go(mode+'-'+(n+1))};
-  el('all').onclick=()=>go('morse');
- }
- labels();begin();
+ function finish(){off();leave=()=>{};finished(mode,les)}
+ knobs();begin();
  document.fonts.ready.then(()=>{if(app.contains(key)&&!isDown&&!locked&&!demo&&!cur)paint()});
+}
+
+/* Chat: Poppy asks, you tap whatever you like. The app cannot know what is coming, so your own pause ends each letter. */
+const CHART=`<dialog id="chart" aria-label="The whole code"><div class="chart"><div class="row"><h2>The code</h2><i></i>${rb('shut','shut','Close')}</div><ul>${Object.entries(MORSE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||/\d/.test(b)-/\d/.test(a)||(a<b?-1:1)).map(([c,m])=>`<li><b>${c}</b><span role="img" aria-label="${[...m].map(x=>x==='.'?'dot':'dash').join(', ')}">${[...m].map(x=>`<i class="${x==='-'?'d':''}"></i>`).join('')}</span></li>`).join('')}</ul></div></dialog>`;
+const YAY=['Yes!','Nice.','Good one.','Ha!','Lovely.','Woof.'];
+function talk(n){
+ const les=lesson('chat',n),st=les.st,saved=me.draft?.n===n&&les.ex[me.draft.i]?me.draft:null;
+ let i=saved?saved.i:0,text=saved?saved.text:'',cur='',last='',tried=null,isDown=false,t0=0,raf=0,run=0,commitT,yapT,U=12,X0=0;
+ app.innerHTML=`<div class="class chat">${header(n,'Chat',st)}
+ ${st.per>1?'<div class="dots" id="dots" role="img"></div>':''}
+ <div class="asks"><div class="poppy" id="dog"><svg viewBox="6 34 192 178" aria-hidden="true">${DOG}</svg></div><p class="bubble" id="ask"></p></div>
+ <div class="note${st.free?' card':''}" id="note"></div><div class="tape" id="tape" role="img"></div>
+ <button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash, pause to finish a letter. The space bar works too.">${KEY}</button>
+ <p class="say" id="say" role="status"></p>
+ <div class="row foot">${rb('hear','play','Hear your message')}${rb('rub','rub','Rub out the last letter')}${st.space?rb('gap','space','Add a space'):''}<button class="go" id="send"></button></div>${CHART}</div>`;
+ const key=el('key'),tape=el('tape'),note=el('note'),chart=el('chart'),ex=()=>les.ex[i],say=t=>el('say').textContent=t;
+ const HOW='Tap your answer. Pause to finish a letter.';
+ const span=p=>[...p].reduce((w,c)=>w+(c==='-'?3:1)+1,-1);
+ const strip=()=>{
+  cancelAnimationFrame(raf);const w=tape.clientWidth,p=cur||last;U=Math.min(16,Math.floor((w-62)/21));X0=(w-19*U)/2;tape.style.setProperty('--u',U+'px');
+  tape.innerHTML=`<span class="rule" style="left:${X0-U}px;width:${21*U+1.5}px"></span>`+[...p].map((c,j)=>`<i style="left:${X0+(j?span(p.slice(0,j))+1:0)*U}px;width:${(c==='-'?3:1)*U}px"></i>`).join('');
+  tape.setAttribute('aria-label',p?[...p].map(c=>c==='.'?'dot':'dash').join(', '):'Blank paper strip');
+ };
+ /* the mark starts as a dot and stretches at once; let go early and it settles back to a dot */
+ const ink=()=>{
+  strip();const f=document.createElement('i'),u=unit(),from=performance.now();f.style.left=X0+(cur?span(cur)+1:0)*U+'px';tape.append(f);
+  const step=()=>{const k=Math.min(1,(performance.now()-from)/(u*2));f.style.width=U*(1+2*k)+'px';if(k<1)raf=requestAnimationFrame(step)};step();
+ };
+ const press=on=>{key.classList.toggle('down',on);tone(on)};
+ const write=()=>{
+  const from=ex().from||'',len=from.length+text.length;note.style.setProperty('--fs',(len<9?42:len<22?30:21)+'px');
+  note.innerHTML=(from?`<span class="given">${from}${ex().join?'':' '}</span>`:'')+text+'<i class="caret"></i>'+(st.free?`<span class="stamp">${LOGO}</span>`:'');note.scrollTop=note.scrollHeight;
+  el('send').textContent=text.trim()?'Send':'Skip';el('hear').disabled=el('rub').disabled=!text;
+ };
+ const change=t=>{text=t;tried=null;me.draft=t?{n,i,text:t}:null;save();write()};
+ const halt=()=>{run++;clearTimeout(commitT);cancelAnimationFrame(raf);isDown=false;press(false)};
+ function begin(){
+  cur=last='';tried=null;el('ask').textContent=ex().q;
+  if(st.per>1){el('dots').innerHTML=les.ex.map((_,j)=>`<b class="${j<i?'past':j===i?'on':''}"></b>`).join('');el('dots').setAttribute('aria-label',`Part ${i+1} of ${les.ex.length}`)}
+  strip();write();
+ }
+ function commit(){
+  clearTimeout(commitT);const code=cur,got=BACK[code];if(!code)return;cur='';
+  if(!got){last='';strip();tape.classList.remove('shake');void tape.offsetWidth;tape.classList.add('shake');say('That isn’t a letter. Try it again.');return}
+  last=code;
+  if(st.max===1)change(got);
+  else if(st.max&&text.length>=st.max){say(`That’s all ${st.max}. Rub one out to change it.`);return}
+  else change(text+got);
+  say(`That was ${nm(got)}.`);
+ }
+ function down(){
+  if(isDown)return;wake();run++;clearTimeout(commitT);last='';isDown=true;t0=performance.now();press(true);ink();
+ }
+ function up(){
+  if(!isDown)return;isDown=false;press(false);cur+=performance.now()-t0<unit()*2?'.':'-';
+  if(span(cur)>19||cur.length>6){commit();return}
+  strip();commitT=setTimeout(commit,unit()*3);
+ }
+ async function play(){
+  commit();halt();const id=run,u=unit(),wait=ms=>new Promise(r=>setTimeout(r,ms));cur=last='';strip();
+  for(const ch of text.trim()){
+   if(ch===' '){await wait(u*4);if(id!==run)return;continue}
+   cur='';for(const c of MORSE[ch]){press(true);cur+=c;strip();await wait(c==='.'?u:u*3);if(id!==run)return;press(false);await wait(u);if(id!==run)return}
+   await wait(u*2);if(id!==run)return;
+  }
+  cur='';strip();
+ }
+ function send(){
+  commit();const a=ex(),s=text.trim().replace(/ +/g,' '),fits=st.fits(s);
+  if(s&&tried!==s&&!(fits&&(!a.ok||a.ok(s,MORSE)))){tried=s;say(`${fits?a.miss||'That doesn’t quite fit.':st.miss} Change it, or Send again to move on.`);return}
+  halt();me.draft=null;save();text='';
+  if(++i<les.ex.length){
+   begin();say(s?YAY[(n+i)%YAY.length]:HOW);
+   if(s){const d=el('dog');clearTimeout(yapT);d.classList.add('down');yapT=setTimeout(()=>d.classList.remove('down'),180)}
+  }else{off();leave=()=>{};finished('chat',les,st.free&&s?`<div class="sent"><small>${a.q}</small><p>${s}</p><span class="stamp">${LOGO}</span></div>`:'')}
+ }
+ key.onpointerdown=e=>{if(e.button)return;e.preventDefault();try{key.setPointerCapture(e.pointerId)}catch{}down()};
+ key.onpointerup=key.onpointercancel=key.onlostpointercapture=up;
+ key.oncontextmenu=e=>e.preventDefault();
+ key.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+ const kd=e=>{if(e.code==='Space'&&!e.metaKey&&!e.ctrlKey&&!chart.open){e.preventDefault();if(!e.repeat)down()}};
+ const ku=e=>{if(e.code==='Space'&&!chart.open){e.preventDefault();up()}};
+ const hide=()=>up(),size=()=>{if(!isDown)strip()};
+ addEventListener('keydown',kd);addEventListener('keyup',ku);addEventListener('blur',hide);addEventListener('resize',size);
+ const off=()=>{commit();halt();clearTimeout(yapT);removeEventListener('keydown',kd);removeEventListener('keyup',ku);removeEventListener('blur',hide);removeEventListener('resize',size)};
+ leave=off;
+ el('hear').onclick=()=>{wake();play()};
+ el('rub').onclick=()=>{halt();cur=last='';strip();change(text.slice(0,-1));say(HOW)};
+ if(st.space)el('gap').onclick=()=>{commit();if(text&&!text.endsWith(' '))change(text+' ')};
+ el('send').onclick=send;
+ el('help').onclick=()=>{halt();cur='';strip();chart.showModal()};
+ el('shut').onclick=()=>chart.close();chart.onclick=e=>{if(e.target===chart)chart.close()};
+ knobs();begin();say(HOW);
 }
 
 function route(){
  leave();leave=()=>{};
- const h=location.hash.slice(1),m=/^(send|listen)-(\d+)$/.exec(h);
- if(m&&+m[2]>=1&&+m[2]<=TOTAL){if(me.pane!==m[1]){me.pane=m[1];save()}klass(m[1],+m[2])}else if(h==='morse')classes();else languages();
+ const h=location.hash.slice(1),m=/^(send|listen|chat)-(\d+)$/.exec(h);
+ if(m&&+m[2]>=1&&+m[2]<=total(m[1])){if(me.pane!==m[1]){me.pane=m[1];save()}if(m[1]==='chat')talk(+m[2]);else klass(m[1],+m[2])}else if(h==='morse')classes();else languages();
  scrollTo(0,0);
 }
 addEventListener('hashchange',()=>{shut();route()});

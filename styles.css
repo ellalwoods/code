@@ -123,7 +123,6 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 .tabs button{min-height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:3px solid var(--ink);border-radius:20px;background:#fff;font-family:var(--fd);font-weight:700;font-size:17px;box-shadow:0 5px 0 var(--drop)}
 .tabs svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tabs [aria-selected=true]{background:var(--yellow);transform:translateY(4px);box-shadow:0 1px 0 var(--drop)}
-.tabs .later{border-style:dashed;box-shadow:none;background:none}.tabs .later[aria-selected=true]{background:var(--yellow);transform:none}
 .goon{width:100%;text-align:center}.goon small{display:block;font:500 15px/1.3 var(--fb)}
 .part{display:flex;align-items:center;gap:12px;margin:28px 0 12px;font:700 25px/1.1 var(--fd)}.part::after{content:"";flex:1;height:4px;border-radius:2px;background:var(--ink)}
 .lv{border:3px solid var(--ink);border-radius:22px;background:var(--f);margin:0 0 12px;overflow:hidden}
@@ -136,7 +135,6 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 .lv .bar{grid-column:1/-1;height:8px;border-radius:4px;background:#fff;margin-top:10px;overflow:hidden}.lv .bar i{display:block;height:100%;background:var(--poppy)}
 .lv .grid{background:var(--pale);border-top:3px solid var(--ink);padding:16px 14px 20px;gap:16px 11px}
 .lv .grid .n{font-size:16px!important}
-.soon{border:3px dashed var(--ink);border-radius:22px;padding:44px 22px;text-align:center}.soon h3{font:700 24px/1.2 var(--fd);margin:0 0 8px}
 .row h1 small{display:block;font:500 15px/1.3 var(--fb);margin-top:2px}
 
 /* printed marks sit on a grid whose square is exactly one dot */
@@ -164,3 +162,24 @@ button.cap:hover{background:var(--pale)}button.cap.ok{background:var(--sky)}
 .class{padding-top:calc(14px + var(--t));padding-bottom:calc(16px + var(--b))}
 .done,.up{padding-top:calc(24px + var(--t));padding-bottom:calc(24px + var(--b))}
 @media(max-height:720px){.class{padding-top:calc(10px + var(--t));padding-bottom:calc(10px + var(--b))}}
+
+/* chat: Poppy asks, you tap your own answer onto the note */
+.asks{display:flex;align-items:center;gap:14px;margin-top:12px;flex:none}
+.asks .poppy{width:84px;flex:none}.asks .poppy svg{width:84px;height:78px;border-radius:18px;box-shadow:0 4px 0 var(--drop)}
+.bubble{position:relative;flex:1;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:11px 14px;min-height:68px;display:flex;align-items:center;font-size:19px;line-height:1.22}
+.bubble::before{content:"";position:absolute;left:-11px;top:calc(50% - 8px);width:16px;height:16px;background:#fff;border:solid var(--ink);border-width:0 0 3px 3px;transform:rotate(45deg)}
+.note{position:relative;flex:1 1 74px;min-height:62px;margin:12px 0 18px;padding:12px 16px;border:3px solid var(--ink);border-radius:16px;background:var(--pale);font:600 var(--fs,42px)/1.2 var(--fd);overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap;text-align:center;align-content:center}
+.note .given{color:#b0567c}
+.note .caret{display:inline-block;width:3px;height:.95em;margin-left:3px;border-radius:2px;background:var(--poppy);vertical-align:-.12em;animation:caret 1.1s steps(1) infinite}@keyframes caret{50%{opacity:0}}
+.note.card{flex-grow:2;text-align:left;align-content:start;background:#fffdf8}
+.stamp{float:right;margin:0 0 6px 12px;padding:4px;background:var(--sky);border:3px dotted #fff;outline:2px solid var(--ink)}.stamp svg{width:38px;height:36px}
+.chat .foot{gap:10px}.chat .foot .go{flex:1;padding-inline:10px}.chat .rb:disabled{opacity:.4;cursor:default}
+.sent{width:min(100%,380px);text-align:left;background:#fffdf8;border:3px solid var(--ink);border-radius:16px;padding:16px;box-shadow:4px 6px 0 var(--drop);display:grid;grid-template-columns:1fr auto;gap:8px 12px}
+.sent p{grid-column:1/-1;font:600 22px/1.3 var(--fd);overflow-wrap:anywhere;max-height:40vh;overflow-y:auto}.sent .stamp{grid-area:1/2;float:none;margin:0}.sent small{font-size:16px}
+#chart{width:min(420px,calc(100vw - 28px));max-height:calc(100% - 28px);padding:0;border:3px solid var(--ink);border-radius:24px;background:var(--pale);color:var(--ink)}#chart::backdrop{background:rgb(168 19 76/.4)}
+.chart{padding:16px}.chart h2{font-size:26px}.chart i{font-style:normal}
+.chart ul{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
+.chart li{display:flex;align-items:center;gap:10px;min-height:28px}.chart li b{width:24px;font:700 20px/1 var(--fd);text-align:center}.chart li span{display:flex;gap:4px}
+.chart li i{width:8px;height:8px;border-radius:4px;background:var(--poppy)}.chart li .d{width:24px}
+@media(max-height:720px){.asks{margin-top:8px}.asks .poppy,.asks .poppy svg{width:66px;height:62px}.bubble{min-height:56px;font-size:17px;padding:7px 12px}.note{margin:8px 0 14px;padding:8px 14px}}
+@media(prefers-reduced-motion:reduce){.note .caret{animation:none}}
