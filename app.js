@@ -226,7 +226,7 @@ const digit=c=>Object.keys(PADS).find(d=>PADS[d].includes(c));
 const DIAL=Object.fromEntries(Object.entries(NATO).filter(([k])=>/[A-Z]/.test(k)).map(([k,w])=>[k,[...w.replace('-','')].slice(0,3).map(digit).join('')]));
 const DIALLED=Object.fromEntries(Object.entries(DIAL).map(([k,d])=>[d,k]));
 const I={
- menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',
+ back:'<path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>',
  pen:'<path d="M4 20l1.500-5L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/>',eye:'<path d="M2 12q4.500-7 10-7t10 7q-4.500 7-10 7T2 12z"/><circle cx="12" cy="12" r="3"/>',swap:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
@@ -281,9 +281,9 @@ const TITLE={morse:'Morse Code',nato:'NATO Alphabet',braille:'Braille'};
 const svgI=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`;
 function classes(code){
  const slot=SLOT[code],pane=me[slot];
- app.innerHTML=`<div class="strip">${rb('menu','menu','All codes')}</div><div class="sheet classes"><h2>${TITLE[code]}</h2>
+ app.innerHTML=`<div class="strip">${rb('back','back','Back to all codes')}</div><div class="sheet classes"><h2>${TITLE[code]}</h2>
  <div class="tabs" role="tablist">${PANES[code].map(([k,i,t])=>`<button role="tab" data-p="${k}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
- el('menu').onclick=()=>go('');
+ el('back').onclick=()=>go('');
  for(const b of app.querySelectorAll('[data-p]'))b.onclick=()=>{me[slot]=b.dataset.p;save();classes(code);app.querySelector('[aria-selected=true]').focus()};
  const box=el('pane');
  const n=next(pane),d=new Set(me[pane]),LV=levels(pane),les=lesson(pane,n);
@@ -304,14 +304,14 @@ const glyph=c=>{
 };
 
 /* the top of every class, and the sound and speed buttons in it */
-const header=(n,title,st)=>`<div class="row">${rb('menu','menu','All codes')}<span class="brand">${LOGO}Poppycock</span><i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
+const header=(n,title,st)=>`<div class="row">${rb('back','back','Back to the classes')}<span class="brand">${LOGO}Poppycock</span><i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
  <div class="row"><button class="n" id="num" aria-label="Class ${n}. See all classes">${n}</button><h1>${title}<small>Level ${st.no}: ${st.name}</small></h1>${rb('help','help','Show the code')}</div>`;
 function knobs(code='morse'){
  const labels=()=>{const s=SPEED[me.speed][0];el('speed').lastElementChild.textContent=['Slow','Mid','Fast'][me.speed];el('speed').setAttribute('aria-label','Speed: '+s);
   el('snd').innerHTML=svgI(me.mute?'off':'on');el('snd').setAttribute('aria-label',me.mute?'Sound is off':'Sound is on')};
  el('speed').onclick=()=>{me.speed=(me.speed+1)%3;save();labels()};
  el('snd').onclick=()=>{me.mute=!me.mute;save();labels();tone(false);if(me.mute)mute()};
- el('num').onclick=()=>go(code);el('menu').onclick=()=>go('');labels();
+ el('num').onclick=()=>go(code);el('back').onclick=()=>go(code);labels();
 }
 /* a class is over: save it, then show the finished patch, or the level-up screen after a level's last class */
 function finished(mode,les,sent=''){
