@@ -504,7 +504,7 @@ function openKey(code){
   if(e.target===d){close();return}
   const b=e.target.closest('[data-clip]');if(!b)return;
   for(const x of d.querySelectorAll('[aria-pressed]'))x.removeAttribute('aria-pressed');b.setAttribute('aria-pressed','true');
-  const v=document.createElement('video'),box=el('player');Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true,src:MEDIA+b.dataset.clip});v.setAttribute('playsinline','');v.setAttribute('aria-label',`The sign for ${b.textContent}`);v.defaultPlaybackRate=v.playbackRate=[.5,.75,1][me.speed];
+  const v=document.createElement('video'),box=el('player');Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true,src:clipURL(b.dataset.clip)});v.setAttribute('playsinline','');v.setAttribute('aria-label',`The sign for ${b.textContent}`);v.defaultPlaybackRate=v.playbackRate=[.5,.75,1][me.speed];
   v.onerror=()=>{if(box.contains(v))box.innerHTML='<p>This clip won’t load.</p>'};
   box.innerHTML=`<a class="credit" href="${PAGE+b.dataset.page}" target="_blank" rel="noopener">Clip: Auslan Signbank, CC BY-NC-ND 4.0</a>`;box.prepend(v);v.play().catch(()=>{});
  };
@@ -872,10 +872,12 @@ function braille(mode,n){
 
 /* ---------- Auslan ---------- */
 const MEDIA='https://media.auslan.org.au/',PAGE='https://auslan.org.au/dictionary/words/';
+/* unaltered copies kept with the app; every other clip comes from Signbank */
+const KEPT=['mp4video/Gloss/42/4250.mp4','mp4video/32/32800_1.mp4'],clipURL=c=>KEPT.includes(c)?'clips/'+c.split('/').pop():MEDIA+c;
 /* Watch: see the sign, say what it means. Sign: see the word, sign it to yourself, then check against the clip.
    The camera is only a mirror: nothing is recorded, kept or sent. */
 function auslan(mode,n){
- const les=lesson(mode,n),SG=mode==='sign',queue=les.ex.slice();let i=0,locked=false,moveT,cam=null,gone=false,shown=false;
+ const les=lesson(mode,n),SG=mode==='sign',queue=les.ex.slice();let waitT,i=0,locked=false,moveT,cam=null,gone=false,shown=false;
  app.innerHTML=`<div class="class auslan${SG?' signing':''}">${header(n,SG?'Sign':'Watch',les.st)}
  <div class="dots" id="dots" role="img"></div><p class="ask" id="ask" role="status"></p><p class="big" id="big"></p>
  <div class="screens"><figure class="clip" id="clip"></figure>${SG?'<div class="mirror" id="mirror"></div>':''}</div>
@@ -883,16 +885,19 @@ function auslan(mode,n){
  <div class="row foot"><a class="credit" id="credit" target="_blank" rel="noopener">Clip: Auslan Signbank, CC BY-NC-ND 4.0</a>${rb('skip','skip','Skip')}</div></div>`;
  const ex=()=>queue[i],say=t=>{el('ask').textContent=t},rate=()=>[.5,.75,1][me.speed];
  const video=()=>{
-  const e=ex(),v=document.createElement('video'),box=el('clip');Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true,preload:'auto',src:MEDIA+e.clip});
+  const e=ex(),v=document.createElement('video'),box=el('clip');Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true,preload:'auto',src:clipURL(e.clip)});
   v.setAttribute('playsinline','');v.setAttribute('muted','');v.setAttribute('aria-label',e.k==='pick'?'A sign to name':`The sign for ${e.t}`);
   v.defaultPlaybackRate=v.playbackRate=rate();box.className='clip wait';box.replaceChildren(v);
-  v.onplaying=()=>{box.className='clip'};v.onloadeddata=()=>v.play().catch(()=>{box.className='clip tap'});
+  v.onplaying=()=>{clearTimeout(waitT);box.className='clip'};v.play().catch(x=>{if(x.name==='NotAllowedError'&&box.contains(v)){clearTimeout(waitT);box.className='clip tap'}});
+  const lost=()=>{clearTimeout(waitT);if(gone||!box.contains(v))return;v.removeAttribute('src');v.load();box.className='clip lost';box.innerHTML='<p>This clip won’t load. Signbank may be down.</p><button class="link" id="retry">Try again</button>';el('retry').onclick=video};
+  /* a server that never answers gives no error, so give up after a while */
+  clearTimeout(waitT);waitT=setTimeout(lost,9000);
   v.onclick=()=>{if(v.paused)v.play().catch(()=>{});else{v.currentTime=0}};
-  v.onerror=()=>{if(gone||ex()!==e)return;box.className='clip lost';box.innerHTML='<p>This clip won’t load.</p><button class="link" id="retry">Try again</button>';el('retry').onclick=video};
+  v.onerror=()=>{if(v.getAttribute('src'))lost()};
  };
- const hide=()=>{el('clip').className='clip hidden';el('clip').innerHTML='<p>Sign it first</p>'};
+ const hide=()=>{clearTimeout(waitT);el('clip').className='clip hidden';el('clip').innerHTML='<p>Sign it first</p>'};
  /* fetch the next clip early so there is no wait */
- const ahead=()=>{const e=queue[i+1];if(e&&e.clip!==ex().clip){const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=MEDIA+e.clip}};
+ const ahead=()=>{const e=queue[i+1];if(e&&e.clip!==ex().clip){const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=clipURL(e.clip)}};
  const btn=(id,t,c='go')=>`<button class="${c}" id="${id}">${t}</button>`;
  function draw(){
   const e=ex();shown=false;locked=false;
@@ -925,7 +930,7 @@ function auslan(mode,n){
  const kd=e=>{if(/^[1-4]$/.test(e.key)&&ex().k==='pick')app.querySelectorAll('[data-o]')[e.key-1]?.click()};
  const away=()=>{if(document.hidden&&cam){camOff();mirrorOff()}};
  addEventListener('keydown',kd);document.addEventListener('visibilitychange',away);
- const off=()=>{gone=true;clearTimeout(moveT);camOff();removeEventListener('keydown',kd);document.removeEventListener('visibilitychange',away)};leave=off;
+ const off=()=>{gone=true;clearTimeout(waitT);clearTimeout(moveT);camOff();removeEventListener('keydown',kd);document.removeEventListener('visibilitychange',away)};leave=off;
  knobs('auslan');const step=el('speed').onclick;el('speed').onclick=()=>{step();const v=el('clip').querySelector('video');if(v)v.playbackRate=v.defaultPlaybackRate=rate()};
  el('snd').hidden=true;
  el('help').setAttribute('aria-label','Show the answer');el('help').onclick=()=>{if(locked)return;if(ex().k==='do'){if(!shown)reveal()}else say(`This is the sign for ${ex().t}.`)};
