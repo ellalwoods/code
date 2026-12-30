@@ -248,6 +248,7 @@ const I={
  back:'<path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>',
+ list:'<path d="M9 6h11M9 12h11M9 18h11M4 6v.1M4 12v.1M4 18v.1"/>',
  hand:'<path d="M7 12V6.500a1.500 1.500 0 0 1 3 0V11M10 11V4.500a1.500 1.500 0 0 1 3 0V11M13 11V5.500a1.500 1.500 0 0 1 3 0V12M16 12V8.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.500L3.500 14a1.500 1.500 0 0 1 2.500-1.500L7 14z"/>',
  pen:'<path d="M4 20l1.500-5L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/>',eye:'<path d="M2 12q4.500-7 10-7t10 7q-4.500 7-10 7T2 12z"/><circle cx="12" cy="12" r="3"/>',swap:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
  call:'<path d="M5 4h4l2 5-2.500 1.500a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
@@ -301,9 +302,9 @@ const TITLE={morse:'Morse Code',nato:'NATO Alphabet',braille:'Braille',auslan:'A
 const svgI=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`;
 function classes(code){
  const slot=SLOT[code],pane=me[slot];
- app.innerHTML=`<div class="strip">${rb('back','back','Back to all codes')}</div><div class="sheet classes"><h2>${TITLE[code]}</h2>
+ app.innerHTML=`<div class="strip">${rb('back','back','Back to all codes')}<i></i><button class="keybtn" id="allkey">${svgI('list')}Key</button></div><div class="sheet classes"><h2>${TITLE[code]}</h2>
  <div class="tabs" role="tablist">${PANES[code].map(([k,i,t])=>`<button role="tab" data-p="${k}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
- el('back').onclick=()=>go('');
+ el('back').onclick=()=>go('');el('allkey').onclick=()=>openKey(code);
  for(const b of app.querySelectorAll('[data-p]'))b.onclick=()=>{me[slot]=b.dataset.p;save();classes(code);app.querySelector('[aria-selected=true]').focus()};
  const box=el('pane');
  const n=next(pane),d=new Set(me[pane]),LV=levels(pane),les=lesson(pane,n);
@@ -483,7 +484,32 @@ function klass(mode,n){
 }
 
 /* Chat: Poppy asks, you tap whatever you like. The app cannot know what is coming, so your own pause ends each letter. */
-const CHART=code=>`<dialog id="chart" aria-label="The whole code"><div class="chart"><div class="row"><h2>The code</h2><i></i>${rb('shut','shut','Close')}</div><ul>${code==='braille'?[...BRL.letters.map(x=>[x.t,x.w[0][0].c]),['123','3456'],...Object.entries(BRL.MARK),...Object.entries({...BRL.STRONG,...BRL.CHUNK,...BRL.LOW})].map(([l,c])=>`<li><b class="wide">${l}</b>${cellPic(c)}<small>${Object.keys(BRL.ONE).find(w=>BRL.ONE[w]===l.toLowerCase())||BRL.WHOLE_OF[l]||(l==='123'?'number sign':'')}</small></li>`).join(''):code==='nato'?Object.entries(NATO).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||(a<b?-1:1)).map(([c,w])=>`<li><b>${c}</b>${w}</li>`).join(''):Object.entries(MORSE).sort(([a],[b])=>/[A-Z]/.test(b)-/[A-Z]/.test(a)||/\d/.test(b)-/\d/.test(a)||(a<b?-1:1)).map(([c,m])=>`<li><b>${c}</b><span role="img" aria-label="${[...m].map(x=>x==='.'?'dot':'dash').join(', ')}">${[...m].map(x=>`<i class="${x==='-'?'d':''}"></i>`).join('')}</span></li>`).join('')}</ul></div></dialog>`;
+/* The key: everything in a code, by section. Opened from the class list, and from ? in Chat. */
+function keyParts(code){
+ if(code==='auslan')return SIGNS.map(l=>[l.name,l.items.map(x=>`<li><button data-clip="${x.clip}" data-page="${x.page}">${x.t}</button></li>`)]);
+ if(code==='braille'){
+  const row=(l,c,more='')=>`<li><b class="wide">${l}</b>${cellPic(c)}<small>${more}</small></li>`,part=o=>Object.entries(o).map(([l,c])=>row(l,c,BRL.WHOLE_OF[l]));
+  return[['Letters',BRL.letters.map(x=>row(x.t,x.w[0][0].c,Object.keys(BRL.ONE).find(w=>BRL.ONE[w]===x.t.toLowerCase())))],['Numbers',[row('123',BRL.NUM,'number sign, goes first'),...[...'1234567890'].map(d=>row(d,BRL.DIGIT[d]))]],['Capitals and punctuation',[row('Aa',BRL.CAP,'capital sign'),...Object.entries(BRL.MARK).map(([l,c])=>row(l,c,nm(l)))]],['Shortcuts',[...part(BRL.STRONG),...part(BRL.CHUNK),...part(BRL.LOW)]]];
+ }
+ const row=code==='nato'?c=>`<li><b>${c}</b>${NATO[c]}</li>`:c=>`<li><b>${c}</b><span role="img" aria-label="${[...MORSE[c]].map(x=>x==='.'?'dot':'dash').join(', ')}">${[...MORSE[c]].map(x=>`<i class="${x==='-'?'d':''}"></i>`).join('')}</span></li>`;
+ const all=Object.keys(code==='nato'?NATO:MORSE),marks=all.filter(c=>/[^A-Z0-9]/.test(c));
+ return[['Letters',all.filter(c=>/[A-Z]/.test(c)).sort().map(row)],['Numbers',[...'1234567890'].map(row)],...(marks.length?[['Punctuation',marks.map(row)]]:[])];
+}
+const CHART=code=>`<dialog id="chart" class="k-${code}" aria-label="${TITLE[code]} key"><div class="chart"><div class="row"><h2>${TITLE[code]}</h2><i></i>${rb('shut','shut','Close')}</div>${code==='auslan'?'<div class="player" id="player"><p>Tap a word to see its sign.</p></div>':''}${keyParts(code).map(([t,li])=>`<h3>${t}</h3><ul>${li.join('')}</ul>`).join('')}</div></dialog>`;
+/* fills and opens the key from the class list */
+function openKey(code){
+ el('chart')?.remove();app.insertAdjacentHTML('beforeend',CHART(code));const d=el('chart'),close=()=>d.close();
+ el('shut').onclick=close;d.onclose=()=>d.remove();
+ d.onclick=e=>{
+  if(e.target===d){close();return}
+  const b=e.target.closest('[data-clip]');if(!b)return;
+  for(const x of d.querySelectorAll('[aria-pressed]'))x.removeAttribute('aria-pressed');b.setAttribute('aria-pressed','true');
+  const v=document.createElement('video'),box=el('player');Object.assign(v,{muted:true,loop:true,autoplay:true,playsInline:true,src:MEDIA+b.dataset.clip});v.setAttribute('playsinline','');v.setAttribute('aria-label',`The sign for ${b.textContent}`);v.defaultPlaybackRate=v.playbackRate=[.5,.75,1][me.speed];
+  v.onerror=()=>{if(box.contains(v))box.innerHTML='<p>This clip won’t load.</p>'};
+  box.innerHTML=`<a class="credit" href="${PAGE+b.dataset.page}" target="_blank" rel="noopener">Clip: Auslan Signbank, CC BY-NC-ND 4.0</a>`;box.prepend(v);v.play().catch(()=>{});
+ };
+ d.showModal();
+}
 /* spelling: the dictionary is big, so it only loads when a Chat class opens. Until then nothing is flagged. */
 let dict=null,asked=false;
 function learnWords(){
@@ -705,12 +731,12 @@ function ring(mode,n){
   const num=face.querySelector('[data-num]');if(num){num.disabled=true;num.textContent=''}
   paint();say(how());fitPhone();if(H||e.k==='meet')hear();
  }
- function advance(){clearTimeout(moveT);mute();if(++i<les.ex.length)begin();else{off();leave=()=>{};finished(mode,les)}}
- const later=ms=>{locked=true;clearTimeout(moveT);moveT=setTimeout(advance,ms)};
+ function advance(cut=true){clearTimeout(moveT);if(cut||H)mute();if(++i<les.ex.length)begin();else{off(cut);leave=()=>{};finished(mode,les)}}
+ const later=ms=>{locked=true;clearTimeout(moveT);moveT=setTimeout(()=>advance(false),ms)};
  /* the word for the current letter is right */
  function right(){
   const t=ex().t,c=t[pos];pos++;if(t[pos]===' ')pos++;buf='';shown=false;if(!voiceless())speak(c);
-  if(pos>=t.length){locked=true;later(ex().k==='dial'?300:450);paint();say(`Yes, ${NATO[c]}.`)}else{paint();say(how())}
+  if(pos>=t.length){locked=true;later(120);paint();say(`Yes, ${NATO[c]}.`)}else{paint();say(how())}
  }
  function pick(b){
   if(locked)return;const w=b.dataset.w;
@@ -726,16 +752,16 @@ function ring(mode,n){
  }
  function type(l){
   if(locked||!H)return;blip();mute();typed+=l;strip();const want=solid();if(typed.length<want.length)return;
-  if(typed===want){say(`Yes, ${ex().t}.`);later(450);return}
-  const was=typed;typed='';misses++;nudge(tape);strip();if(misses>1)shown=true;say(`Not ${was}. Listen again.`);locked=true;moveT=setTimeout(()=>{locked=false;hear()},500);
+  if(typed===want){say(`Yes, ${ex().t}.`);later(200);return}
+  const was=typed;typed='';misses++;nudge(tape);strip();if(misses>1)shown=true;say(`Not ${was}. Listen again.`);locked=true;moveT=setTimeout(()=>{locked=false;hear()},300);
  }
  const rub=()=>{if(locked)return;if(H)typed=typed.slice(0,-1);else buf=buf.slice(0,-1);strip()};
  face.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;wake();prime();const x=b.dataset;if(x.w)pick(b);else if(x.d)dial(x.d);else if(x.l)type(x.l);else if('x'in x)rub()};
  const kd=e=>{if(H&&/^[a-z0-9]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();type(e.key.toUpperCase());return}typedKeys(e,false,{dial,rub})};
  const size=()=>{fitPhone();if(!locked)paint()},hide=()=>{if(document.hidden)mute()};
  addEventListener('keydown',kd);addEventListener('resize',size);document.addEventListener('visibilitychange',hide);
- const off=()=>{clearTimeout(moveT);mute();tone(false);removeEventListener('keydown',kd);removeEventListener('resize',size);document.removeEventListener('visibilitychange',hide)};
- leave=off;
+ const off=(cut=true)=>{clearTimeout(moveT);if(cut)mute();tone(false);removeEventListener('keydown',kd);removeEventListener('resize',size);document.removeEventListener('visibilitychange',hide)};
+ leave=()=>off();
  /* in Say, hearing the answer is the hint */
  const hint=()=>{if(locked)return;wake();prime();shown=true;if(!H){if(ex().k!=='pick')strip();else say(`${ex().t} is ${NATO[ex().t]}.`);if(!voiceless())speak(ex().t[pos])}else hear()};
  el('help').onclick=hint;el('hear').onclick=el('lift').onclick=()=>{if(locked)return;wake();prime();if(H||ex().k==='meet')hear();else hint()};
