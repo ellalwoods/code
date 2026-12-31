@@ -135,7 +135,10 @@ function chatLesson(mode,n){
  return{n,st,title:ex[0].from&&!ex[0].join?ex[0].from+' …':ex[0].q,ex};
 }
 /* A class is a title and a short list of exercises. mode is 'send' or 'listen'; each has its own track. */
+/* a run through one set in order, made by startDrill. slip notes one that needed help. */
+let drill=null;const missed=new Set(),slip=t=>{if(drill)missed.add(t)};
 function lesson(mode,n){
+ if(n==='drill')return drill;
  if(mode==='chat'||mode==='call'||mode==='note')return chatLesson(mode,n);
  if(mode==='write'||mode==='read')return brlLesson(mode,n);
  if(mode==='watch'||mode==='sign')return ausLesson(mode,n);
@@ -248,6 +251,7 @@ const I={
  back:'<path d="M20 12H5M11 5.500l-6.500 6.500 6.500 6.500"/>',
  on:'<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M19 6.500q4 5.500 0 11"/>',off:'<path d="M4 9v6h4l5 4V5L8 9zM17 9.500l5 5M22 9.500l-5 5"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.200 9.300q.4-2.500 2.900-2.500t2.800 2.400q0 1.800-2.900 3v1.500M12 17v.1"/>',
+ run:'<path d="M4 12a8 8 0 0 1 14-5.300M20 12a8 8 0 0 1-14 5.300M18.500 2.500v4.500H14M5.500 21.500V17H10"/>',
  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6v.1M4 12v.1M4 18v.1"/>',
  hand:'<path d="M7 12V6.500a1.500 1.500 0 0 1 3 0V11M10 11V4.500a1.500 1.500 0 0 1 3 0V11M13 11V5.500a1.500 1.500 0 0 1 3 0V12M16 12V8.500a1.500 1.500 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.500L3.500 14a1.500 1.500 0 0 1 2.500-1.500L7 14z"/>',
  pen:'<path d="M4 20l1.500-5L16 4.500l3.500 3.500L9 18.500zM13.500 7l3.500 3.500"/>',eye:'<path d="M2 12q4.500-7 10-7t10 7q-4.500 7-10 7T2 12z"/><circle cx="12" cy="12" r="3"/>',swap:'<path d="M4 8h15l-4-4M20 16H5l4 4"/>',
@@ -302,9 +306,9 @@ const TITLE={morse:'Morse Code',nato:'NATO Alphabet',braille:'Braille',auslan:'A
 const svgI=i=>`<svg viewBox="0 0 24 24" aria-hidden="true">${I[i]}</svg>`;
 function classes(code){
  const slot=SLOT[code],pane=me[slot];
- app.innerHTML=`<div class="strip">${rb('back','back','Back to all codes')}<i></i><button class="keybtn" id="allkey">${svgI('list')}Key</button></div><div class="sheet classes"><h2>${TITLE[code]}</h2>
+ app.innerHTML=`<div class="strip">${rb('back','back','Back to all codes')}<i></i><button class="keybtn" id="run">${svgI('run')}Practise</button><button class="keybtn" id="allkey">${svgI('list')}Key</button></div><div class="sheet classes"><h2>${TITLE[code]}</h2>
  <div class="tabs" role="tablist">${PANES[code].map(([k,i,t])=>`<button role="tab" data-p="${k}" aria-selected="${k===pane}">${svgI(i)}${t}</button>`).join('')}</div><div id="pane"></div></div>`;
- el('back').onclick=()=>go('');el('allkey').onclick=()=>openKey(code);
+ el('back').onclick=()=>go('');el('allkey').onclick=()=>openKey(code);el('run').onclick=()=>pickDrill(code);
  for(const b of app.querySelectorAll('[data-p]'))b.onclick=()=>{me[slot]=b.dataset.p;save();classes(code);app.querySelector('[aria-selected=true]').focus()};
  const box=el('pane');
  const n=next(pane),d=new Set(me[pane]),LV=levels(pane),les=lesson(pane,n);
@@ -326,7 +330,7 @@ const glyph=c=>{
 
 /* the top of every class, and the sound and speed buttons in it */
 const header=(n,title,st)=>`<div class="row">${rb('back','back','Back to the classes')}<span class="brand">${LOGO}Poppycock</span><i></i><button class="rb" id="snd"></button><button class="badge" id="speed">${SCALLOP}<span></span></button></div>
- <div class="row"><button class="n" id="num" aria-label="Class ${n}. See all classes">${n}</button><h1>${title}<small>Level ${st.no}: ${st.name}</small></h1>${rb('help','help','Show the code')}</div>`;
+ <div class="row"><button class="n" id="num" ${n==='drill'?'hidden':''} aria-label="Class ${n}. See all classes">${n}</button><h1>${n==='drill'?st.title:title}<small>${n==='drill'?st.name:`Level ${st.no}: ${st.name}`}</small></h1>${rb('help','help','Show the code')}</div>`;
 function knobs(code='morse'){
  const labels=()=>{const s=SPEED[me.speed][0];el('speed').lastElementChild.textContent=['Slow','Mid','Fast'][me.speed];el('speed').setAttribute('aria-label','Speed: '+s);
   el('snd').innerHTML=svgI(me.mute?'off':'on');el('snd').setAttribute('aria-label',me.mute?'Sound is off':'Sound is on')};
@@ -336,6 +340,7 @@ function knobs(code='morse'){
 }
 /* a class is over: save it, then show the finished patch, or the level-up screen after a level's last class */
 function finished(mode,les,sent=''){
+ if(les===drill&&drill){drillDone();return}
  const {n,st}=les,up=n===st.to,nx=n<total(mode)?lesson(mode,n+1):null;
  if(!me[mode].includes(n)){me[mode].push(n);save()}
  if(up)app.innerHTML=`<div class="up"><div class="poppy"><svg viewBox="-16 30 250 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DOG}</svg></div>${sent}<h1>${nx?'Level up!':'All done!'}</h1><p>You finished level ${st.no}: ${st.name}.</p><div class="steps" role="img" aria-label="Level ${st.no} of ${levels(mode).length} finished">${levels(mode).map(l=>`<b class="${l.no<=st.no?'y':l.no===st.no+1?'z':''}">${l.no}</b>`).join('')}</div>${nx?`<button class="go" id="nx">Start level ${nx.st.no}: ${nx.st.name}</button>`:''}<button class="link" id="all">All levels</button></div>`;
@@ -358,7 +363,7 @@ function klass(mode,n){
  ${L2?`<button class="key poppy" id="key" aria-label="Poppy. Tap to hear it again"><svg viewBox="-16 30 250 172" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${DOG}</svg></button>`:`<button class="key" id="key" aria-label="Morse key. Tap for a dot, hold for a dash. The space bar works too.">${KEY}</button>`}
  <p class="say" id="say" role="status"></p><div class="row foot">${rb('hear','play','Hear it')}<button class="go" id="got" hidden>Got it</button>${rb('skip','skip','Skip')}</div></div>`;
  const key=el('key'),rack=el('rack'),tape=el('tape'),ex=()=>les.ex[i];
- const text=()=>ex().k==='meet'&&!L2?ex().t.repeat(3):ex().t;
+ const text=()=>ex().k==='meet'&&!L2&&!drill?ex().t.repeat(3):ex().t;
  const target=()=>MORSE[text()[pos]]||'';
  const words=p=>[...p].map(c=>c==='.'?'dot':'dash').join(', ');
  const say=t=>el('say').textContent=t;
@@ -438,7 +443,7 @@ function klass(mode,n){
   clearTimeout(commitT);const code=cur,want=target(),t=text(),ch=t[pos];if(!code||locked)return;
   cur='';
   if(code!==want){
-   const got=BACK[code];shown=true;strip();tape.classList.remove('shake');void tape.offsetWidth;tape.classList.add('shake');
+   slip(ex().t);   const got=BACK[code];shown=true;strip();tape.classList.remove('shake');void tape.offsetWidth;tape.classList.add('shake');
    say(got?`That was ${nm(got)}. Try ${nm(ch)} again.`:`Not quite. Try ${nm(ch)} again.`);return;
   }
   pos++;if(t[pos]===' ')pos++;
@@ -470,9 +475,9 @@ function klass(mode,n){
  rack.onclick=e=>{const b=e.target.closest('[data-o]');if(!b||locked)return;const x=ex(),o=x.opts[b.dataset.o];wake();
   if(o===x.t){run++;press(false);b.classList.add('ok');demo=false;cur='';shown=o.length===1;strip();if(shown)cur=MORSE[o];strip();say(`Yes, ${nm(o)}.`);later(600)}
   else{b.classList.add('no');b.disabled=true;say('Not that one. Listen again.');play(x.t)}};
- el('help').onclick=()=>{if(locked)return;fresh();shown=true;if(ex().k==='hear'){wake();play(ex().t)}else strip()};
- el('hear').onclick=()=>{if(!locked){wake();play(ex().t)}};
- el('skip').onclick=el('got').onclick=()=>advance();
+ el('help').onclick=()=>{if(locked)return;slip(ex().t);fresh();shown=true;if(ex().k==='hear'){wake();play(ex().t)}else strip()};
+ el('hear').onclick=()=>{if(!locked){slip(ex().t);wake();play(ex().t)}};
+ el('skip').onclick=()=>{slip(ex().t);advance()};el('got').onclick=()=>advance();
  const size=()=>{if(!isDown&&!locked&&!rack.querySelector('.no'))paint()};
  addEventListener('resize',size);
 
@@ -499,6 +504,7 @@ const CHART=code=>`<dialog id="chart" class="k-${code}" aria-label="${TITLE[code
 /* fills and opens the key from the class list */
 function openKey(code){
  el('chart')?.remove();app.insertAdjacentHTML('beforeend',CHART(code));const d=el('chart'),close=()=>d.close();
+ el('shut').insertAdjacentHTML('beforebegin','<button class="keybtn" id="keyrun">Practise</button>');el('keyrun').onclick=()=>{close();d.remove();pickDrill(code)};
  el('shut').onclick=close;d.onclose=()=>d.remove();
  d.onclick=e=>{
   if(e.target===d){close();return}
@@ -725,10 +731,10 @@ function ring(mode,n){
  const hear=()=>{lift();return speak(ex().t,c=>{if(shown||voiceless())say(NATO[c])}).then(ok=>{if(ok&&!locked&&(shown||voiceless()))say(how())})};
  const lift=()=>{const h=el('lift');h.classList.remove('rung');void h.offsetWidth;h.classList.add('rung')};
  function begin(){
-  pos=0;buf='';typed='';shown=false;locked=false;misses=0;const e=ex();
+  pos=0;buf='';typed='';locked=false;misses=0;const e=ex();shown=!!e.show;
   face.innerHTML=e.k==='pick'?`${ROTARY}<div class="picks">${e.opts.map(w=>`<button data-w="${w}">${w}</button>`).join('')}</div>`:e.k==='meet'?`${ROTARY}<div class="picks one"><button data-w="${NATO[e.t]}">${NATO[e.t]}</button></div>`:e.k==='dial'?PAD:QWERTY(st.no>4);
   const num=face.querySelector('[data-num]');if(num){num.disabled=true;num.textContent=''}
-  paint();say(how());fitPhone();if(H||e.k==='meet')hear();
+  paint();say(how());fitPhone();if(H||e.k==='meet'||e.show)hear();
  }
  function advance(cut=true){clearTimeout(moveT);if(cut||H)mute();if(++i<les.ex.length)begin();else{off(cut);leave=()=>{};finished(mode,les)}}
  const later=ms=>{locked=true;clearTimeout(moveT);moveT=setTimeout(()=>advance(false),ms)};
@@ -740,14 +746,14 @@ function ring(mode,n){
  function pick(b){
   if(locked)return;const w=b.dataset.w;
   if(ex().k==='meet'){advance();return}
-  if(w===NATO[ex().t]){b.classList.add('yes');right()}else{b.disabled=true;nudge(b);say(`Not ${w}. Try again.`)}
+  if(w===NATO[ex().t]){b.classList.add('yes');right()}else{slip(ex().t);b.disabled=true;nudge(b);say(`Not ${w}. Try again.`)}
  }
  function dial(d){
   if(locked||ex().k!=='dial')return;blip();const c=ex().t[pos];
   if(/\d/.test(c)){if(d===c)right();else{nudge(tape);say(`That was ${d}. The tile says ${c}.`)}return}
   if(!PADS[d])return;buf+=d;if(buf.length<3){strip();return}
   const got=DIALLED[buf];if(got===c){right();return}
-  buf='';shown=true;strip();nudge(tape);say(got?`That was ${NATO[got]}. Try ${c} again.`:`Not quite. ${c} is ${NATO[c]}.`);
+  slip(ex().t);buf='';shown=true;strip();nudge(tape);say(got?`That was ${NATO[got]}. Try ${c} again.`:`Not quite. ${c} is ${NATO[c]}.`);
  }
  function type(l){
   if(locked||!H)return;blip();mute();typed+=l;strip();const want=solid();if(typed.length<want.length)return;
@@ -762,9 +768,9 @@ function ring(mode,n){
  const off=(cut=true)=>{clearTimeout(moveT);if(cut)mute();tone(false);removeEventListener('keydown',kd);removeEventListener('resize',size);document.removeEventListener('visibilitychange',hide)};
  leave=()=>off();
  /* in Say, hearing the answer is the hint */
- const hint=()=>{if(locked)return;wake();prime();shown=true;if(!H){if(ex().k!=='pick')strip();else say(`${ex().t} is ${NATO[ex().t]}.`);if(!voiceless())speak(ex().t[pos])}else hear()};
+ const hint=()=>{if(locked)return;slip(ex().t);wake();prime();shown=true;if(!H){if(ex().k!=='pick')strip();else say(`${ex().t} is ${NATO[ex().t]}.`);if(!voiceless())speak(ex().t[pos])}else hear()};
  el('help').onclick=hint;el('hear').onclick=el('lift').onclick=()=>{if(locked)return;wake();prime();if(H||ex().k==='meet')hear();else hint()};
- el('skip').onclick=()=>advance();
+ el('skip').onclick=()=>{slip(ex().t);advance()};
  knobs('nato');begin();
  document.fonts.ready.then(()=>{if(app.contains(tape)&&!locked)size()});
 }
@@ -836,7 +842,7 @@ function braille(mode,n){
   paint();const u=unit();
   if(on===u.c){later(()=>{on=last='';shown=false;if(++pos>=units().length){pos=0;if(++wi>=ex().w.length){advance();return}}paint();say(how())},110);return}
   if(on.length>=u.c.length){
-   const was=on,one=st.no<6&&Object.keys(BRL.LETTER).find(k=>BRL.LETTER[k]===was);shown=true;nudge(el('stage'));
+   const was=on,one=st.no<6&&Object.keys(BRL.LETTER).find(k=>BRL.LETTER[k]===was);shown=true;slip(ex().t);nudge(el('stage'));
    say(one?`That’s ${one.toUpperCase()}. ${is(u)}.`:`Not quite. ${is(u)}.`);later(()=>{on=last='';paint()},260);
   }
  }
@@ -856,7 +862,7 @@ function braille(mode,n){
   if(x.l)type(x.l);else if('x'in x)rub();
   else if(x.o){if(x.o===ex().t){b.classList.add('yes');say(`Yes, ${nm(x.o)}.`);later(advance,420)}else{b.disabled=true;nudge(b);say(`Not ${nm(x.o)}. Look again.`)}}};
  else{
-  stop=dotPad(el('stage'),{hit,chord:()=>{if(!locked&&on){on=last='';shown=true;nudge(el('stage'));paint();say(`Not quite. ${is(unit())}.`)}}});
+  stop=dotPad(el('stage'),{hit,chord:()=>{if(!locked&&on){on=last='';shown=true;slip(ex().t);nudge(el('stage'));paint();say(`Not quite. ${is(unit())}.`)}}});
   el('swap').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;me.tool=b.dataset.t;save();on=last='';paint();say(how())};
  }
  const kd=e=>{if(RD){if(ex().k==='type'&&/^[a-z0-9]$/i.test(e.key)&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();type(e.key.toUpperCase())}else if(e.key==='Backspace'){e.preventDefault();rub()}}else dotKeys(e,false,el('stage'))};
@@ -864,8 +870,8 @@ function braille(mode,n){
  addEventListener('keydown',kd);addEventListener('resize',size);
  const off=()=>{clearTimeout(moveT);stop();removeEventListener('keydown',kd);removeEventListener('resize',size)};
  leave=off;
- el('help').onclick=()=>{if(locked)return;shown=true;if(!RD){paint();say(is(unit()))}else say(`It says ${ex().t.length>1&&nm(ex().t)!==ex().t?nm(ex().t):ex().t}`)};
- el('skip').onclick=()=>advance();
+ el('help').onclick=()=>{if(locked)return;slip(ex().t);shown=true;if(!RD){paint();say(is(unit()))}else say(`It says ${ex().t.length>1&&nm(ex().t)!==ex().t?nm(ex().t):ex().t}`)};
+ el('skip').onclick=()=>{slip(ex().t);advance()};
  knobs('braille');begin();
 }
 
@@ -921,7 +927,7 @@ function auslan(mode,n){
  }
  function reveal(){
   shown=true;video();say('Did yours match?');el('answer').innerHTML=`<div class="pair">${btn('more','Not yet','next')}${btn('ok','Yes')}</div>`;
-  el('ok').onclick=go1;el('more').onclick=()=>{const e=ex();if(queue.filter(x=>x.k==='do'&&x.t===e.t).length<4)queue.push(e);go1()};
+  el('ok').onclick=go1;el('more').onclick=()=>{const e=ex();slip(e.t);if(!drill&&queue.filter(x=>x.k==='do'&&x.t===e.t).length<4)queue.push(e);go1()};
  }
  function go1(){clearTimeout(moveT);if(++i<queue.length)draw();else{off();leave=()=>{};finished(mode,les)}}
  el('answer').addEventListener('click',e=>{
@@ -945,12 +951,59 @@ function auslan(mode,n){
  knobs('auslan');const step=el('speed').onclick;el('speed').onclick=()=>{step();const v=el('clip').querySelector('video');if(v)v.playbackRate=v.defaultPlaybackRate=rate()};
  el('snd').hidden=true;
  el('help').setAttribute('aria-label','Show the answer');el('help').onclick=()=>{if(locked)return;if(ex().k==='do'){if(!shown)reveal()}else say(`This is the sign for ${ex().t}.`)};
- el('skip').onclick=go1;draw();
+ el('skip').onclick=()=>{slip(ex().t);go1()};draw();
+}
+
+/* ---------- practise in order ---------- */
+const RUNMODE={morse:'send',nato:'say',braille:'write',auslan:'sign'};
+function drillSets(code){
+ const one=t=>({t}),all=a=>a.length>1?[...a,['Everything',a.flatMap(x=>x[1])]]:a;
+ if(code==='auslan'){const s=SIGNS.map(l=>[l.name,l.items]),k=s.findIndex(x=>x[0]==='The alphabet');return[s[k],...s.filter((_,i)=>i!==k)]}
+ if(code==='braille')return all([['Letters',BRL.letters],['Numbers',[BRL.numSign,...BRL.digits]],['Capitals and punctuation',[BRL.capSign,...BRL.marks]],['Letters as words',BRL.ones],['Little words',BRL.littles],['Chunks',BRL.chunks]]);
+ const keys=Object.keys(code==='nato'?NATO:MORSE),marks=keys.filter(c=>/[^A-Z0-9]/.test(c));
+ return all([['Letters',keys.filter(c=>/[A-Z]/.test(c)).sort().map(one)],['Numbers',[...'1234567890'].map(one)],...(marks.length?[['Punctuation',marks.map(one)]]:[])]);
+}
+/* first: each one is shown and you copy it. Otherwise it stays hidden until you ask or slip. */
+function drillEx(code,x,first){
+ if(code==='morse')return{...x,k:first?'meet':'send'};
+ if(code==='nato'){
+  if(/[A-Z]/.test(x.t))return{...x,k:'dial',show:first};
+  return first?{...x,k:'meet'}:{...x,k:'pick',opts:shuffle([x.t,...shuffle([...'1234567890'].filter(d=>d!==x.t),Math.random).slice(0,3)].map(d=>NATO[d]),Math.random)};
+ }
+ return{...x,k:first?'meet':'do'};
+}
+let drillOnly=null;
+function startDrill(code,set,first,only=null){drillOnly=only;go(`run-${code}-${set}-${first?'first':'memory'}`)}
+function pickDrill(code){
+ const sets=drillSets(code);let at=Math.min(me.runs?.[code]||0,sets.length-1);
+ app.insertAdjacentHTML('beforeend',`<dialog id="chart" class="runs" aria-label="Practise in order"><div class="chart"><div class="row"><h2>Practise in order</h2><i></i>${rb('shut','shut','Close')}</div><div class="sets" role="group" aria-label="What to practise">${sets.map(([t,x],i)=>`<button data-s="${i}" aria-pressed="${i===at}">${t}<small>${x.length}</small></button>`).join('')}</div><div class="hows"><button class="go" data-f="1">Show me first<small>See each one, then copy it</small></button><button class="go" data-f="">From memory<small>Hidden, unless you need a hint</small></button></div></div></dialog>`);
+ const d=el('chart');el('shut').onclick=()=>d.close();d.onclose=()=>d.remove();
+ d.onclick=e=>{
+  if(e.target===d){d.close();return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.s){at=+b.dataset.s;for(const x of d.querySelectorAll('[data-s]'))x.setAttribute('aria-pressed',x===b)}
+  else if('f'in b.dataset){me.runs={...me.runs,[code]:at};save();wake();if(code==='nato')prime();startDrill(code,at,!!b.dataset.f)}
+ };
+ d.showModal();
+}
+function runDrill(code,set,first){
+ const [name,items]=drillSets(code)[set],list=drillOnly?items.filter(x=>drillOnly.includes(x.t)):items;missed.clear();
+ drill={n:'drill',code,set,first,total:list.length,part:!!drillOnly,st:{no:1,name:drillOnly?`${name}, the ones you missed`:name,title:first?'Show me first':'From memory'},title:name,ex:list.map(x=>drillEx(code,x,first))};drillOnly=null;
+ ({morse:klass,nato:ring,braille,auslan})[code](RUNMODE[code],'drill');app.firstElementChild.classList.add('drill');
+}
+function drillDone(){
+ const {code,set,first,total,part}=drill,m=[...missed],show=t=>t.length>1&&nm(t)!==t?nm(t):t,all=!m.length;
+ app.innerHTML=`<div class="done"><h1>${first?'You’ve been through them all':all?'All from memory!':`${total-m.length} of ${total} from memory`}</h1>${m.length?`<p>${first?'Slipped on these:':'Needed help with these:'}</p><div class="slips">${m.map(t=>`<b>${show(t)}</b>`).join('')}</div>`:''}
+ ${m.length&&!first?`<button class="go" id="redo">Practise ${m.length===1?'that one':`those ${m.length}`}</button>`:first?'<button class="go" id="mem">Now from memory</button>':''}<button class="link" id="again">${part?'Do the whole set':'Start again'}</button><button class="link" id="all">Back to ${TITLE[code]}</button></div>`;
+ const on=(id,f)=>{if(el(id))el(id).onclick=()=>{wake();if(code==='nato')prime();f()}};
+ on('redo',()=>startDrill(code,set,false,m));on('mem',()=>startDrill(code,set,false));on('again',()=>startDrill(code,set,first));on('all',()=>go(code));scrollTo(0,0);
 }
 
 function route(){
- leave();leave=()=>{};
- const h=location.hash.slice(1),m=/^(send|listen|chat|say|hear|call|write|read|note|watch|sign)-(\d+)$/.exec(h);
+ leave();leave=()=>{};drill=null;
+ const h=location.hash.slice(1),run=/^run-(morse|nato|braille|auslan)-(\d+)-(first|memory)$/.exec(h);
+ if(run&&drillSets(run[1])[run[2]]){runDrill(run[1],+run[2],run[3]==='first');scrollTo(0,0);return}
+ const m=/^(send|listen|chat|say|hear|call|write|read|note|watch|sign)-(\d+)$/.exec(h);
  if(m&&+m[2]>=1&&+m[2]<=total(m[1])){const code=codeOf(m[1]),slot=SLOT[code];if(me[slot]!==m[1]){me[slot]=m[1];save()}(m[1]==='chat'||m[1]==='call'||m[1]==='note'?talk:code==='nato'?ring:code==='braille'?braille:code==='auslan'?auslan:klass)(m[1],+m[2])}else if(PANES[h])classes(h);else languages();
  scrollTo(0,0);
 }

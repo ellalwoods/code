@@ -8,6 +8,7 @@ It is a plain web app with no build step. It installs to a phone's home screen a
 - `chat.js`: what Poppy asks in the Chat pane. Add prompts here.
 - `nato.js`: NATO words, wrong answers and prompts.
 - `braille.js`: Unified English Braille cells, shortcuts, practice text, prompts, and the stylus and machine drawings.
+- Practise in order (`#run-<language>-<set>-<first|memory>`): goes through one set without touching class progress.
 - `auslan.js`: which Auslan Signbank clip goes with each word. Clips play unaltered from https://auslan.org.au (CC BY-NC-ND 4.0), or from the Internet Archive's copy if that is down, and need a connection; only the two in `clips/` are copied here, unaltered.
 - `words.js`: dictionary for spotting typos in Chat, from SCOWL (`words-licence.txt`).
 - `sw.js`: keeps an offline copy. Add any new file to its `FILES` list and raise the version in `CACHE`.
