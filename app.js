@@ -180,7 +180,7 @@ function wake(){
   if(!ac){
    if(navigator.audioSession)navigator.audioSession.type='playback';
    ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-   const o=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;o.frequency.value=850;o.connect(gain).connect(ac.destination);o.start();
+   const o=ac.createOscillator();gain=ac.createGain();gain.gain.value=0;o.frequency.value=620;o.connect(gain).connect(ac.destination);o.start();
   }
   if(ac.state!=='running')ac.resume().catch(()=>{});
  }catch{}
